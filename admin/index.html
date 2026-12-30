@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Yashwant Singh Portfolio</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#05060b" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- ==================================================================
+       LOGIN GATE (Shown until authenticated as verified admin)
+       ================================================================== -->
+  <main id="admin-login-view" class="login-shell">
+    <div class="glass-card login-card">
+      <div class="login-head">
+        <a href="../" class="brand" aria-label="Back to Portfolio">
+          <span class="brand-mark" aria-hidden="true">YS</span>
+          <span>PORTFOLIO ADMIN</span>
+        </a>
+        <h1>Administrator Login</h1>
+        <p>Sign in with your Supabase administrator account to manage portfolio content and view contact messages.</p>
+      </div>
+
+      <div id="config-warning" class="admin-alert admin-alert--warn" hidden>
+        <strong>Supabase credentials not configured.</strong>
+        <p>
+          Copy <code>.env.example</code> to <code>.env</code>, add your real <code>SUPABASE_URL</code> and
+          <code>SUPABASE_ANON_KEY</code>, then run <code>python scripts/generate_config.py</code>.
+          See <code>DATABASE_SETUP.md</code> for step-by-step instructions.
+        </p>
+      </div>
+
+      <form id="admin-login-form" class="admin-form" novalidate>
+        <div class="field">
+          <label for="login-email">Admin Email</label>
+          <input type="email" id="login-email" autocomplete="username" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <div id="login-error" class="admin-alert admin-alert--error" role="alert" hidden></div>
+        <button type="submit" class="btn btn-primary" id="login-submit-btn" style="width: 100%;">
+          <span>Sign In</span>
+        </button>
+      </form>
+
+      <div class="login-foot">
+        <a href="../">&larr; Return to Portfolio</a>
+        <span class="mono-pill">RLS Protected</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================================================================
+       PROTECTED ADMIN WORKSPACE
+       ================================================================== -->
+  <div id="admin-app" class="admin-shell" hidden>
+    <!-- Top Mobile Bar -->
+    <header class="admin-topbar">
+      <button type="button" class="admin-menu-btn" id="admin-menu-btn" aria-label="Toggle admin menu">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="admin-topbar-title">Yashwant Portfolio Admin</span>
+      <a href="../" class="btn btn-secondary btn-nav">View Site</a>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin sections">
+      <div class="sidebar-brand">
+        <a href="../" class="brand">
+          <span class="brand-mark" aria-hidden="true">YS</span>
+          <span>ADMIN PANEL</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button type="button" class="sidebar-link active" data-tab="overview">Overview</button>
+        <button type="button" class="sidebar-link" data-tab="messages">
+          <span>Contact Messages</span>
+          <span class="badge-count" id="nav-unread-count" hidden>0</span>
+        </button>
+        <button type="button" class="sidebar-link" data-tab="projects">Projects</button>
+        <button type="button" class="sidebar-link" data-tab="skills">Skills</button>
+        <button type="button" class="sidebar-link" data-tab="education">Education</button>
+        <button type="button" class="sidebar-link" data-tab="experience">Experience</button>
+        <button type="button" class="sidebar-link" data-tab="certifications">Certifications</button>
+        <button type="button" class="sidebar-link" data-tab="personal_info">Personal Info</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <span class="sidebar-user-label">Signed in as</span>
+          <strong id="admin-user-email">—</strong>
+        </div>
+        <div class="sidebar-actions">
+          <a href="../" class="btn btn-secondary btn-nav" style="flex:1;">Live Site</a>
+          <button type="button" class="btn btn-danger btn-nav" id="admin-logout-btn">Logout</button>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Workspace Panel -->
+    <main class="admin-main">
+      <div class="admin-page-header">
+        <div>
+          <span class="eyebrow" style="margin-bottom:0.35rem;">Dashboard</span>
+          <h1 id="panel-title" class="panel-title">Overview</h1>
+        </div>
+        <div class="panel-header-actions" id="panel-header-actions"></div>
+      </div>
+
+      <div id="admin-global-alert" class="admin-alert admin-alert--error" hidden></div>
+      <div id="panel-content" class="panel-content">
+        <div class="glass-card admin-loading">Loading workspace...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Reusable CRUD Modal -->
+  <div class="modal-overlay" id="crud-modal" hidden>
+    <div class="glass-card modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Edit Item</h2>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="crud-modal-form" class="admin-form" novalidate>
+        <div id="modal-fields" class="modal-fields"></div>
+        <div id="modal-error" class="admin-alert admin-alert--error" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary btn-nav" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-nav" id="modal-save-btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="../js/env-config.js" defer></script>
+  <script src="../js/db-service.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
