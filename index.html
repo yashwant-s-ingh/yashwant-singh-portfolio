@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yashwant Singh — Data Science Student | AI/ML Enthusiast | Python Developer</title>
+  <meta name="description"
+    content="Personal portfolio of Yashwant Singh, a B.Tech Data Science student specializing in Python, Machine Learning, AI, and Data Analytics." />
+  <meta name="theme-color" content="#05060b" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Yashwant Singh — Data Science & AI/ML Portfolio" />
+  <meta property="og:description" content="Turning Data into Insights and Ideas into Intelligent Solutions." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts (with graceful system fallbacks if offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Scroll Progress Indicator -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Ambient Neural Canvas & Subtle Grid -->
+  <canvas id="neural-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" aria-label="Yashwant Singh Home">
+        <span class="brand-mark" aria-hidden="true">YS</span>
+        <span>YASHWANT SINGH</span>
+      </a>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#skills" class="nav-link">Skills</a></li>
+          <li><a href="#projects" class="nav-link">Projects</a></li>
+          <li><a href="#experience" class="nav-link">Experience</a></li>
+          <li><a href="#certifications" class="nav-link">Certifications</a></li>
+          <li><a href="#education" class="nav-link">Education</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+        <a href="#contact" class="btn btn-primary btn-nav">Let's Connect</a>
+      </nav>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"
+        aria-controls="nav-menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
+
+  <main id="main-content">
+    <!-- ================================================================
+         HERO SECTION
+         ================================================================ -->
+    <section class="hero" id="home">
+      <div class="hero-orb hero-orb--purple" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb--blue" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-status hero-anim" style="--delay: 40ms;">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Open to Internships &amp; Placements</span>
+          </div>
+
+          <p class="hero-greeting hero-anim" style="--delay: 110ms;">Hello, I'm</p>
+
+          <h1 class="hero-name hero-anim" style="--delay: 180ms;">
+            <span class="gradient-text">YASHWANT</span><br />
+            <span>SINGH</span>
+          </h1>
+
+          <p class="hero-role hero-anim" style="--delay: 250ms;">
+            <span>Data Science Student</span>
+            <span class="hero-role-sep" aria-hidden="true">|</span>
+            <span>AI/ML Enthusiast</span>
+            <span class="hero-role-sep" aria-hidden="true">|</span>
+            <span>Python Developer</span>
+          </p>
+
+          <p class="hero-tagline hero-anim" style="--delay: 320ms;">
+            “Turning Data into Insights and Ideas into Intelligent Solutions.”
+          </p>
+
+          <div class="hero-actions hero-anim" style="--delay: 390ms;">
+            <a href="#projects" class="btn btn-primary">
+              <span>Explore My Work</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+
+            <a href="assets/resume.pdf" download="Yashwant_Singh_Resume.pdf" class="btn btn-secondary"
+              id="download-resume-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Resume</span>
+            </a>
+          </div>
+
+          <div class="hero-socials hero-anim" style="--delay: 460ms;">
+            <a href="https://github.com/Yashwant-singh-btech" target="_blank" rel="noopener noreferrer"
+              class="social-pill" aria-label="Yashwant Singh on GitHub">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+
+            <a href="https://www.linkedin.com/in/yashwant-singh-btech" target="_blank" rel="noopener noreferrer"
+              class="social-pill" aria-label="Yashwant Singh on LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+              </svg>
+              <span>LinkedIn</span>
+            </a>
+
+            <a href="mailto:Yashwant.singh.btech@gmail.com" class="social-pill" aria-label="Email Yashwant Singh">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+              <span>Email</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Portrait Visual (Automatically displays uploaded photo placed at assets/profile.jpg) -->
+        <div class="hero-visual hero-anim" style="--delay: 260ms;">
+          <div class="portrait-stage">
+            <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
+            <div class="orbit-ring orbit-ring--inner" aria-hidden="true">
+              <span class="orbit-dot"></span>
+            </div>
+
+            <div class="portrait-frame">
+              <div class="portrait-inner">
+                <!--
+                  PROFILE PHOTO:
+                  Save your uploaded photograph at: assets/profile.jpg
+                  It will automatically replace the monogram frame below.
+                -->
+                <img src="assets/profile.jpg" alt="Yashwant Singh — B.Tech Data Science Student" class="portrait-img"
+                  id="profile-photo" loading="eager" />
+
+                <div class="portrait-fallback" id="profile-fallback" hidden>
+                  <span class="portrait-monogram" aria-hidden="true">YS</span>
+                  <span class="portrait-fallback-label">Profile Photo Slot</span>
+                  <p class="portrait-fallback-hint">
+                    Add your uploaded photo as <code>assets/profile.jpg</code> to display it here.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-chip float-chip--1" aria-hidden="true">
+              <span class="chip-dot" style="background: #a78bfa;"></span>
+              <span>Python</span>
+            </div>
+            <div class="float-chip float-chip--2" aria-hidden="true">
+              <span class="chip-dot" style="background: #38bdf8;"></span>
+              <span>AI / ML</span>
+            </div>
+            <div class="float-chip float-chip--3" aria-hidden="true">
+              <span class="chip-dot" style="background: #fbbf24;"></span>
+              <span>Power BI</span>
+            </div>
+            <div class="float-chip float-chip--4" aria-hidden="true">
+              <span class="chip-dot" style="background: #34d399;"></span>
+              <span>Google Cloud</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-cue" aria-label="Scroll to About section">
+        <span class="scroll-cue-mouse" aria-hidden="true"></span>
+        <span>Scroll</span>
+      </a>
+    </section>
+
+    <!-- ================================================================
+         ABOUT SECTION
+         ================================================================ -->
+    <section class="section section-alt" id="about">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Profile</span>
+          <h2 class="section-title">About Me</h2>
+        </div>
+
+        <div class="about-layout">
+          <div class="glass-card about-narrative reveal" style="--delay: 80ms;">
+            <p class="about-summary">
+              “B.Tech Data Science student with a strong foundation in Python, SQL, Machine Learning, and Data Analysis.
+              Hands-on experience in AI/ML, Power BI, MongoDB, and Google Cloud through projects and technical programs.
+              Seeking opportunities to apply data-driven problem-solving skills to real-world challenges.”
+            </p>
+            <p class="about-intro">
+              I focus on combining structured computer science fundamentals with practical data workflows—from querying
+              relational and NoSQL databases to building analytical dashboards, machine learning pipelines, and
+              cloud-based solutions.
+            </p>
+            <div class="about-meta-row">
+              <span class="meta-pill">B.Tech Data Science</span>
+              <span class="meta-pill meta-pill--blue">Google Cloud Learner</span>
+              <span class="meta-pill">Python &amp; SQL</span>
+            </div>
+          </div>
+
+          <div class="about-cards">
+            <article class="glass-card about-card reveal" style="--delay: 120ms;">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>Data Science Student</h3>
+                <p>Building strong analytical and statistical problem-solving foundations.</p>
+              </div>
+            </article>
+
+            <article class="glass-card about-card reveal" style="--delay: 170ms;">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path
+                    d="M12 2a4 4 0 0 0-4 4v1H7a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3h1v1a4 4 0 0 0 8 0v-1h1a3 3 0 0 0 3-3v-1a3 3 0 0 0-3-3h-1V6a4 4 0 0 0-4-4z">
+                  </path>
+                  <circle cx="9.5" cy="10.5" r=".75" fill="currentColor"></circle>
+                  <circle cx="14.5" cy="10.5" r=".75" fill="currentColor"></circle>
+                </svg>
+              </div>
+              <div>
+                <h3>AI/ML Enthusiast</h3>
+                <p>Exploring NLP, speech analysis, and Scikit-learn modeling workflows.</p>
+              </div>
+            </article>
+
+            <article class="glass-card about-card reveal" style="--delay: 220ms;">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+              </div>
+              <div>
+                <h3>Python Developer</h3>
+                <p>Writing clean, structured code backed by DSA and OOP principles.</p>
+              </div>
+            </article>
+
+            <article class="glass-card about-card reveal" style="--delay: 270ms;">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </div>
+              <div>
+                <h3>Data Analytics</h3>
+                <p>Cleaning datasets and communicating insights through Power BI dashboards.</p>
+              </div>
+            </article>
+
+            <article class="glass-card about-card about-card--wide reveal" style="--delay: 320ms;">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>Cloud Technology</h3>
+                <p>Hands-on exposure to cloud computing and Google Cloud Platform through technical programs and labs.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SKILLS SECTION
+         ================================================================ -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <span class="eyebrow">Capabilities</span>
+          <h2 class="section-title">Technical <span class="gradient-text">Skills</span></h2>
+          <p class="section-subtitle">
+            Core languages, data science libraries, databases, visualization platforms, and cloud technologies I work
+            with across projects and technical programs.
+          </p>
+        </div>
+
+        <div class="skills-grid">
+          <!-- Programming Languages -->
+          <article class="glass-card skill-card reveal" style="--delay: 60ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">Languages</span>
+                <h3 class="skill-card-title">Programming Languages</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">Python</span>
+              <span class="skill-tag">SQL</span>
+            </div>
+          </article>
+
+          <!-- Core Computer Science -->
+          <article class="glass-card skill-card reveal" style="--delay: 110ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                  <rect x="9" y="9" width="6" height="6"></rect>
+                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">Foundations</span>
+                <h3 class="skill-card-title">Core Computer Science</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">Data Structures and Algorithms</span>
+              <span class="skill-tag">Object-Oriented Programming</span>
+            </div>
+          </article>
+
+          <!-- Data Science -->
+          <article class="glass-card skill-card skill-card--span-2 reveal" style="--delay: 160ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="6" cy="18" r="2"></circle>
+                  <circle cx="12" cy="10" r="2"></circle>
+                  <circle cx="18" cy="14" r="2"></circle>
+                  <circle cx="19" cy="6" r="2"></circle>
+                  <path d="m7.5 16.5 3-5"></path>
+                  <path d="m13.7 11.2 2.6 1.7"></path>
+                  <path d="m18.3 12 .4-4"></path>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">Analysis Stack</span>
+                <h3 class="skill-card-title">Data Science</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">NumPy</span>
+              <span class="skill-tag">Pandas</span>
+              <span class="skill-tag">Matplotlib</span>
+              <span class="skill-tag">Seaborn</span>
+            </div>
+          </article>
+
+          <!-- Machine Learning -->
+          <article class="glass-card skill-card reveal" style="--delay: 210ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="5" cy="12" r="2"></circle>
+                  <circle cx="12" cy="5" r="2"></circle>
+                  <circle cx="12" cy="19" r="2"></circle>
+                  <circle cx="19" cy="12" r="2"></circle>
+                  <path d="M7 12h10"></path>
+                  <path d="m6.5 10.5 4-4"></path>
+                  <path d="m6.5 13.5 4 4"></path>
+                  <path d="m13.5 6.5 4 4"></path>
+                  <path d="m13.5 17.5 4-4"></path>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">Modeling</span>
+                <h3 class="skill-card-title">Machine Learning</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">Scikit-learn</span>
+              <span class="skill-tag">Machine Learning</span>
+            </div>
+          </article>
+
+          <!-- Databases -->
+          <article class="glass-card skill-card reveal" style="--delay: 260ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                  <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+                  <path d="M3 12a9 3 0 0 0 18 0"></path>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">Storage</span>
+                <h3 class="skill-card-title">Databases</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">MySQL</span>
+              <span class="skill-tag">MongoDB</span>
+            </div>
+          </article>
+
+          <!-- Data Visualization -->
+          <article class="glass-card skill-card reveal" style="--delay: 310ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M3 3v18h18"></path>
+                  <rect x="7" y="13" width="3" height="5" rx="0.5"></rect>
+                  <rect x="12" y="8" width="3" height="10" rx="0.5"></rect>
+                  <rect x="17" y="11" width="3" height="7" rx="0.5"></rect>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">BI &amp; Reporting</span>
+                <h3 class="skill-card-title">Data Visualization</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">Power BI</span>
+            </div>
+          </article>
+
+          <!-- Cloud -->
+          <article class="glass-card skill-card reveal" style="--delay: 360ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">Infrastructure</span>
+                <h3 class="skill-card-title">Cloud</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">Google Cloud Platform (GCP)</span>
+            </div>
+          </article>
+
+          <!-- Development Tools -->
+          <article class="glass-card skill-card skill-card--span-2 reveal" style="--delay: 410ms;">
+            <div class="skill-card-head">
+              <div class="icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path
+                    d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
+                  </path>
+                </svg>
+              </div>
+              <div>
+                <span class="skill-card-kicker">Workflow</span>
+                <h3 class="skill-card-title">Development Tools</h3>
+              </div>
+            </div>
+            <div class="skill-tags">
+              <span class="skill-tag">GitHub</span>
+              <span class="skill-tag">Jupyter Notebook</span>
+              <span class="skill-tag">Google Colab</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PROJECTS SECTION
+         ================================================================ -->
+    <section class="section section-alt" id="projects">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Selected Work</span>
+          <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
+          <p class="section-subtitle">
+            Applied work spanning AI-assisted NLP &amp; speech assessment, Power BI business analytics, and MongoDB
+            database management.
+          </p>
+        </div>
+
+        <div class="projects-stack">
+          <!-- PROJECT 01 — FEATURED -->
+          <article class="glass-card project-featured reveal" style="--delay: 80ms;">
+            <div class="project-featured-content">
+              <div class="project-meta-top">
+                <span class="project-index">Project 01</span>
+                <span class="featured-badge">Featured Concept</span>
+              </div>
+
+              <h3 class="project-title">AI-Based Real-Time Stress &amp; Trauma Assessment</h3>
+
+              <div class="project-tech">
+                <span class="tech-badge">Python</span>
+                <span class="tech-badge">NLP</span>
+                <span class="tech-badge">Machine Learning</span>
+              </div>
+
+              <p class="project-desc">
+                Developed an AI-assisted screening concept to analyze voice and text for stress and trauma indicators.
+              </p>
+
+              <ul class="project-highlights">
+                <li>Applied NLP and speech-analysis techniques to identify patterns associated with emotional distress.
+                </li>
+                <li>Designed a Stress Vulnerability Index (SVI).</li>
+                <li>Categorized cases into Low, Moderate, High, and Critical risk levels.</li>
+                <li>Designed the system for integration with digital and voice-based grievance-support platforms.</li>
+              </ul>
+
+              <div class="project-disclaimer" role="note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>AI-assisted screening concept only — not a clinically validated diagnostic tool.</span>
+              </div>
+
+              <!-- Optional links container: populated automatically only when real URLs are configured in script.js -->
+              <div class="project-links" id="project-01-links"></div>
+            </div>
+
+            <!-- Interactive Conceptual Pipeline & SVI Risk-Level Visualizer -->
+            <div class="svi-visual" aria-label="Conceptual Stress Vulnerability Index visualization">
+              <div class="svi-header">
+                <div class="svi-window-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="svi-header-label">svi_concept_pipeline.py</span>
+              </div>
+
+              <div class="svi-pipeline" aria-hidden="true">
+                <div class="pipe-node">
+                  <strong>Input</strong>
+                  <span>Voice &amp; Text</span>
+                </div>
+                <span class="pipe-arrow">-&gt;</span>
+                <div class="pipe-node">
+                  <strong>Analysis</strong>
+                  <span>NLP + Speech</span>
+                </div>
+                <span class="pipe-arrow">-&gt;</span>
+                <div class="pipe-node">
+                  <strong>Output</strong>
+                  <span>SVI Tier</span>
+                </div>
+              </div>
+
+              <div class="waveform-box" aria-hidden="true">
+                <div class="waveform-bars" id="waveform-bars">
+                  <span style="height: 28%;"></span>
+                  <span style="height: 52%;"></span>
+                  <span style="height: 76%;"></span>
+                  <span style="height: 44%;"></span>
+                  <span style="height: 92%;"></span>
+                  <span style="height: 64%;"></span>
+                  <span style="height: 36%;"></span>
+                  <span style="height: 82%;"></span>
+                  <span style="height: 58%;"></span>
+                  <span style="height: 96%;"></span>
+                  <span style="height: 70%;"></span>
+                  <span style="height: 42%;"></span>
+                  <span style="height: 66%;"></span>
+                  <span style="height: 88%;"></span>
+                  <span style="height: 48%;"></span>
+                  <span style="height: 74%;"></span>
+                  <span style="height: 34%;"></span>
+                  <span style="height: 60%;"></span>
+                  <span style="height: 84%;"></span>
+                  <span style="height: 50%;"></span>
+                  <span style="height: 32%;"></span>
+                  <span style="height: 68%;"></span>
+                  <span style="height: 46%;"></span>
+                  <span style="height: 24%;"></span>
+                </div>
+              </div>
+
+              <div>
+                <div class="svi-tiers-label">
+                  <span>Interactive SVI Risk Tier Preview</span>
+                  <span id="svi-active-label">Low Risk</span>
+                </div>
+                <div class="svi-tier-buttons" role="tablist" aria-label="SVI Risk Level Categories">
+                  <button type="button" class="tier-btn active" data-tier="low" role="tab"
+                    aria-selected="true">Low</button>
+                  <button type="button" class="tier-btn" data-tier="moderate" role="tab"
+                    aria-selected="false">Moderate</button>
+                  <button type="button" class="tier-btn" data-tier="high" role="tab" aria-selected="false">High</button>
+                  <button type="button" class="tier-btn" data-tier="critical" role="tab"
+                    aria-selected="false">Critical</button>
+                </div>
+              </div>
+
+              <div class="svi-detail-box">
+                <div class="svi-meter" aria-hidden="true">
+                  <div class="svi-meter-fill" id="svi-meter-fill"></div>
+                </div>
+                <p id="svi-tier-desc">
+                  Baseline stress indicators detected in voice or text patterns; suitable for standard self-service
+                  digital support routing.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- SECONDARY PROJECTS GRID -->
+          <div class="projects-secondary-grid">
+            <!-- PROJECT 02 — POWER BI -->
+            <article class="glass-card project-card reveal" style="--delay: 140ms;">
+              <div class="project-card-visual" aria-hidden="true">
+                <svg viewBox="0 0 380 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="biBar1" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#a78bfa" />
+                      <stop offset="100%" stop-color="#3b82f6" />
+                    </linearGradient>
+                    <linearGradient id="biArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+                      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Subtle Frame -->
+                  <rect x="10" y="10" width="360" height="130" rx="12" fill="rgba(12,18,36,0.75)"
+                    stroke="rgba(148,163,184,0.16)" />
+                  <!-- Grid lines -->
+                  <line x1="28" y1="42" x2="352" y2="42" stroke="rgba(148,163,184,0.08)" />
+                  <line x1="28" y1="74" x2="352" y2="74" stroke="rgba(148,163,184,0.08)" />
+                  <line x1="28" y1="106" x2="352" y2="106" stroke="rgba(148,163,184,0.08)" />
+                  <!-- Top Pills -->
+                  <rect x="28" y="22" width="66" height="10" rx="5" fill="rgba(167,139,250,0.38)" />
+                  <rect x="104" y="22" width="44" height="10" rx="5" fill="rgba(56,189,248,0.28)" />
+                  <rect x="298" y="22" width="54" height="10" rx="5" fill="rgba(148,163,184,0.18)" />
+                  <!-- Bars -->
+                  <rect x="34" y="88" width="22" height="34" rx="5" fill="url(#biBar1)" opacity="0.55" />
+                  <rect x="68" y="68" width="22" height="54" rx="5" fill="url(#biBar1)" opacity="0.72" />
+                  <rect x="102" y="78" width="22" height="44" rx="5" fill="url(#biBar1)" opacity="0.64" />
+                  <rect x="136" y="48" width="22" height="74" rx="5" fill="url(#biBar1)" opacity="0.92" />
+                  <rect x="170" y="60" width="22" height="62" rx="5" fill="url(#biBar1)" opacity="0.78" />
+                  <!-- Trend Area -->
+                  <path d="M214 102 L248 80 L282 86 L316 56 L348 44 L348 122 L214 122 Z" fill="url(#biArea)" />
+                  <path d="M214 102 L248 80 L282 86 L316 56 L348 44" stroke="#38bdf8" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="248" cy="80" r="3.5" fill="#05060b" stroke="#38bdf8" stroke-width="2" />
+                  <circle cx="316" cy="56" r="3.5" fill="#05060b" stroke="#a78bfa" stroke-width="2" />
+                  <circle cx="348" cy="44" r="4" fill="#38bdf8" />
+                </svg>
+              </div>
+
+              <div>
+                <div class="project-meta-top">
+                  <span class="project-index">Project 02</span>
+                </div>
+                <h3 class="project-title">Power BI Data Analytics Project</h3>
+                <div class="project-tech">
+                  <span class="tech-badge">Power BI</span>
+                  <span class="tech-badge">Data Cleaning</span>
+                  <span class="tech-badge">Analytics</span>
+                </div>
+                <ul class="project-highlights">
+                  <li>Developed interactive dashboards and reports using Power BI.</li>
+                  <li>Cleaned and transformed datasets.</li>
+                  <li>Created visualizations to communicate data-driven insights.</li>
+                  <li>Worked with real-world datasets for analytical decision-making.</li>
+                </ul>
+                <div class="project-links" id="project-02-links"></div>
+              </div>
+            </article>
+
+            <!-- PROJECT 03 — MONGODB -->
+            <article class="glass-card project-card reveal" style="--delay: 200ms;">
+              <div class="project-card-visual" aria-hidden="true">
+                <svg viewBox="0 0 380 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="dbLine" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#34d399" />
+                      <stop offset="55%" stop-color="#38bdf8" />
+                      <stop offset="100%" stop-color="#a78bfa" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Connection lines -->
+                  <path d="M124 75 H176 M176 40 V110 M176 40 H208 M176 75 H208 M176 110 H208" stroke="url(#dbLine)"
+                    stroke-width="2" stroke-opacity="0.7" />
+                  <!-- Cluster Node -->
+                  <rect x="24" y="34" width="100" height="82" rx="14" fill="rgba(12,18,36,0.9)"
+                    stroke="rgba(52,211,153,0.42)" stroke-width="1.5" />
+                  <ellipse cx="74" cy="58" rx="22" ry="7" stroke="#34d399" stroke-width="1.8" />
+                  <path d="M52 58v16c0 4 10 7 22 7s22-3 22-7V58" stroke="#34d399" stroke-width="1.8" />
+                  <path d="M52 74v16c0 4 10 7 22 7s22-3 22-7V74" stroke="#38bdf8" stroke-width="1.8" />
+                  <!-- Document Cards -->
+                  <rect x="208" y="22" width="148" height="32" rx="8" fill="rgba(12,18,36,0.88)"
+                    stroke="rgba(148,163,184,0.22)" />
+                  <circle cx="224" cy="38" r="4" fill="#34d399" />
+                  <rect x="236" y="34" width="52" height="8" rx="4" fill="rgba(226,232,240,0.45)" />
+                  <rect x="296" y="34" width="44" height="8" rx="4" fill="rgba(52,211,153,0.34)" />
+
+                  <rect x="208" y="59" width="148" height="32" rx="8" fill="rgba(12,18,36,0.88)"
+                    stroke="rgba(139,92,246,0.36)" />
+                  <circle cx="224" cy="75" r="4" fill="#38bdf8" />
+                  <rect x="236" y="71" width="66" height="8" rx="4" fill="rgba(226,232,240,0.45)" />
+                  <rect x="310" y="71" width="30" height="8" rx="4" fill="rgba(56,189,248,0.34)" />
+
+                  <rect x="208" y="96" width="148" height="32" rx="8" fill="rgba(12,18,36,0.88)"
+                    stroke="rgba(148,163,184,0.22)" />
+                  <circle cx="224" cy="112" r="4" fill="#a78bfa" />
+                  <rect x="236" y="108" width="42" height="8" rx="4" fill="rgba(226,232,240,0.45)" />
+                  <rect x="286" y="108" width="54" height="8" rx="4" fill="rgba(167,139,250,0.34)" />
+                </svg>
+              </div>
+
+              <div>
+                <div class="project-meta-top">
+                  <span class="project-index">Project 03</span>
+                </div>
+                <h3 class="project-title">MongoDB Project / Internship</h3>
+                <div class="project-tech">
+                  <span class="tech-badge">MongoDB</span>
+                  <span class="tech-badge">NoSQL</span>
+                  <span class="tech-badge">Queries</span>
+                </div>
+                <ul class="project-highlights">
+                  <li>Worked with MongoDB for storing and managing data.</li>
+                  <li>Performed database operations and queries on collections.</li>
+                  <li>Applied NoSQL database concepts.</li>
+                  <li>Gained practical experience in database management and data handling.</li>
+                </ul>
+                <div class="project-links" id="project-03-links"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         EXPERIENCE TIMELINE
+         ================================================================ -->
+    <section class="section" id="experience">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <span class="eyebrow">Programs &amp; Practice</span>
+          <h2 class="section-title">Experience <span class="gradient-text">Timeline</span></h2>
+          <p class="section-subtitle">
+            Hands-on technical programs and cloud learning initiatives building practical engineering readiness.
+          </p>
+        </div>
+
+        <div class="timeline">
+          <!-- Google Cloud Arcade -->
+          <article class="timeline-item reveal" style="--delay: 80ms;">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="glass-card timeline-card">
+              <div class="timeline-top">
+                <h3 class="timeline-role">Google Cloud Arcade</h3>
+                <span class="timeline-year">2026</span>
+              </div>
+              <p class="timeline-org">Participant</p>
+              <ul class="project-highlights">
+                <li>Completed hands-on Google Cloud labs and technical learning activities.</li>
+                <li>Gained practical exposure to cloud computing and Google Cloud services.</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Google Cloud Facilitator Program -->
+          <article class="timeline-item reveal" style="--delay: 160ms;">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="glass-card timeline-card">
+              <div class="timeline-top">
+                <h3 class="timeline-role">Google Cloud Facilitator Program</h3>
+                <span class="timeline-year">2026</span>
+              </div>
+              <p class="timeline-org">Program Participant</p>
+              <ul class="project-highlights">
+                <li>Participated in cloud learning and hands-on technical activities.</li>
+                <li>Supported/promoted participation in Google Cloud learning initiatives.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CERTIFICATIONS & EDUCATION
+         ================================================================ -->
+    <section class="section section-alt" id="credentials">
+      <div class="container">
+        <div class="dual-section-grid">
+          <!-- Certifications -->
+          <div id="certifications" class="reveal" style="--delay: 80ms;">
+            <div class="section-header" style="margin-bottom: 1.5rem;">
+              <span class="eyebrow">Credentials</span>
+              <h2 class="section-title" style="font-size: clamp(1.75rem, 3vw, 2.3rem);">Certifications</h2>
+            </div>
+
+            <article class="glass-card credential-card">
+              <div class="credential-head">
+                <div class="icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="6"></circle>
+                    <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
+                  </svg>
+                </div>
+                <span class="credential-status">9 Credentials</span>
+              </div>
+              <ul class="cert-list">
+                <li class="cert-item">
+                  <span class="cert-name">AI Essentials</span>
+                  <span class="cert-issuer">Coursera</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">Prompt Essentials</span>
+                  <span class="cert-issuer">Coursera</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">Programming in C++ / Object-Oriented Programming</span>
+                  <span class="cert-issuer">NPTEL</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">Python for Data Science</span>
+                  <span class="cert-issuer">NPTEL</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">Machine Learning</span>
+                  <span class="cert-issuer">NPTEL</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">Foundation of Programming with Python</span>
+                  <span class="cert-issuer">EXCELR</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">Power BI Workshop</span>
+                  <span class="cert-issuer">Coding Thinkers</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">TCS iON Career Edge – Young Professional</span>
+                  <span class="cert-issuer">TCS iON</span>
+                </li>
+                <li class="cert-item">
+                  <span class="cert-name">Google Cloud Arcade</span>
+                  <span class="cert-issuer">Google Cloud</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- Education -->
+          <div id="education" class="reveal" style="--delay: 160ms;">
+            <div class="section-header" style="margin-bottom: 1.5rem;">
+              <span class="eyebrow">Academics</span>
+              <h2 class="section-title" style="font-size: clamp(1.75rem, 3vw, 2.3rem);">Education</h2>
+            </div>
+
+            <div class="education-stack">
+              <article class="glass-card credential-card">
+                <div class="credential-head">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                      <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                  </div>
+                  <span class="credential-status">2024–2028</span>
+                </div>
+                <div>
+                  <h3 class="credential-title">B.Tech in Data Science</h3>
+                  <p class="credential-subtitle">Oriental College of Technology, Bhopal • CGPA: 8.41/10</p>
+                </div>
+                <div class="credential-tags">
+                  <span class="credential-tag">Python</span>
+                  <span class="credential-tag">SQL</span>
+                  <span class="credential-tag">Machine Learning</span>
+                  <span class="credential-tag">DSA</span>
+                  <span class="credential-tag">OOP</span>
+                  <span class="credential-tag">Data Analysis</span>
+                </div>
+              </article>
+
+              <article class="glass-card credential-card">
+                <div class="credential-head">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+                    </svg>
+                  </div>
+                  <span class="credential-status">2021–2023</span>
+                </div>
+                <div>
+                  <h3 class="credential-title">Class XII – PCM</h3>
+                  <p class="credential-subtitle">Umadutta Smariti H.S. School • Percentage: 86%</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         CONTACT SECTION
+         ================================================================ -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <span class="eyebrow">Get In Touch</span>
+          <h2 class="section-title">Let's <span class="gradient-text">Connect</span></h2>
+          <p class="section-subtitle">
+            Open to internships, placements, data science projects, and technical collaborations. Feel free to reach out
+            directly.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-cards reveal" style="--delay: 80ms;">
+            <!-- Email -->
+            <div class="glass-card contact-card">
+              <a href="mailto:Yashwant.singh.btech@gmail.com" class="contact-card-left">
+                <div class="icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                </div>
+                <div>
+                  <span class="contact-label">Email</span>
+                  <span class="contact-value">Yashwant.singh.btech@gmail.com</span>
+                </div>
+              </a>
+              <button type="button" class="copy-btn" data-copy="Yashwant.singh.btech@gmail.com"
+                aria-label="Copy email address" title="Copy email">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Phone -->
+            <div class="glass-card contact-card">
+              <a href="tel:72222968335" class="contact-card-left">
+                <div class="icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                      d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                    </path>
+                  </svg>
+                </div>
+                <div>
+                  <span class="contact-label">Phone</span>
+                  <span class="contact-value">72222968335</span>
+                </div>
+              </a>
+              <button type="button" class="copy-btn" data-copy="72222968335" aria-label="Copy phone number"
+                title="Copy phone">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+              </button>
+            </div>
+
+            <!-- GitHub -->
+            <a href="https://github.com/Yashwant-singh-btech" target="_blank" rel="noopener noreferrer"
+              class="glass-card contact-card">
+              <div class="contact-card-left">
+                <div class="icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="contact-label">GitHub</span>
+                  <span class="contact-value">github.com/Yashwant-singh-btech</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); flex-shrink: 0;"
+                aria-hidden="true">
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+
+            <!-- LinkedIn -->
+            <a href="https://www.linkedin.com/in/yashwant-singh-btech" target="_blank" rel="noopener noreferrer"
+              class="glass-card contact-card">
+              <div class="contact-card-left">
+                <div class="icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                      d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="contact-label">LinkedIn</span>
+                  <span class="contact-value">linkedin.com/in/yashwant-singh-btech</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); flex-shrink: 0;"
+                aria-hidden="true">
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+          </div>
+
+          <!-- Contact Composer Form (opens pre-filled email client) -->
+          <div class="glass-card contact-form-card reveal" style="--delay: 160ms;">
+            <h3 class="contact-form-title">Send a Message</h3>
+            <p class="contact-form-desc">
+              Draft your inquiry below and launch a pre-filled email directly to my inbox.
+            </p>
+
+            <form id="contact-form" novalidate>
+              <!-- Hidden honeypot spam protection field -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="sender-website">Website</label>
+                <input type="text" id="sender-website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="sender-name">Your Name</label>
+                  <input type="text" id="sender-name" name="name" placeholder="Jane Doe" required />
+                </div>
+                <div class="field">
+                  <label for="sender-email">Your Email</label>
+                  <input type="email" id="sender-email" name="email" placeholder="jane@company.com" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="sender-subject">Subject</label>
+                <input type="text" id="sender-subject" name="subject"
+                  placeholder="Internship Opportunity / Collaboration" />
+              </div>
+
+              <div class="field">
+                <label for="sender-message">Message</label>
+                <textarea id="sender-message" name="message"
+                  placeholder="Tell me about the role, project, or opportunity..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="contact-submit-btn" style="width: 100%;">
+                <span>Send Message</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z"></path>
+                  <path d="M22 2 11 13"></path>
+                </svg>
+              </button>
+              <div class="form-feedback" id="contact-form-feedback" role="status" aria-live="polite" hidden></div>
+              <p class="form-footnote">
+                Messages are validated and securely stored via Supabase. You can also email
+                <strong>Yashwant.singh.btech@gmail.com</strong> directly.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a href="#home" class="brand">
+            <span class="brand-mark" aria-hidden="true">YS</span>
+            <span>YASHWANT SINGH</span>
+          </a>
+          <p>Data Science Student | AI/ML Enthusiast | Python Developer</p>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
+          <a href="admin/">Admin</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="current-year">2026</span> Yashwant Singh. Built with precision and clean code.</p>
+        <a href="#home" class="back-to-top" aria-label="Back to top">
+          <span>Back to Top</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m18 15-6-6-6 6"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- Supabase Client SDK & Portfolio Database Integration -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/env-config.js" defer></script>
+  <script src="js/db-service.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="js/portfolio-sync.js" defer></script>
+</body>
+
+</html>
