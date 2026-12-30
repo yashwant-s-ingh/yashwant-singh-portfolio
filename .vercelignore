@@ -1,0 +1,12 @@
+# Exclude backend SQL, local scripts, docs, and env files from static deploy
+.env
+.env.*
+.env.example
+.git
+.gitignore
+.vercel
+DATABASE_SETUP.md
+supabase/
+scripts/
+__pycache__/
+*.pyc
