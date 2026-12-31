@@ -27,7 +27,7 @@ This guide walks you through connecting your portfolio website and protected `/a
    - Creates `public.is_admin()` (`SECURITY DEFINER`) so only authorized administrators can modify data, upload assets, or read `contact_messages`.
    - *(Already ran an earlier `schema.sql`? Run [`supabase/migrations/20261230_storage_and_updates.sql`](supabase/migrations/20261230_storage_and_updates.sql) instead.)*
 3. Next, paste the full contents of [`supabase/seed.sql`](supabase/seed.sql) and click **Run**.
-   - Idempotently populates your personal info, both education records (`Oriental College of Technology, Bhopal` `8.41/10` + `Umadutta Smariti H.S. School` `86%`), all 17 skills, 3 projects, all 4 experience entries, and all 9 certifications.
+   - Idempotently populates your personal info, both education records (`Oriental College of Technology, Bhopal` `8.45/10` + `Umadutta Smariti H.S. School` `86%`), all 17 skills, 3 projects, all 4 experience entries, and all 9 certifications.
 
 ---
 

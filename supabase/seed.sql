@@ -57,7 +57,7 @@ select
   'Data Science',
   2024,
   2028,
-  8.41,
+  8.45,
   null,
   array['Python', 'SQL', 'Machine Learning', 'DSA', 'OOP', 'Data Analysis'],
   1,
