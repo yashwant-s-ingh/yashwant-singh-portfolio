@@ -26,7 +26,7 @@ values (
   'Data Science Student | AI/ML Enthusiast | Python Developer',
   'Turning Data into Insights and Ideas into Intelligent Solutions.',
   'Yashwant.singh.ds@gmail.com',
-  '72222968335',
+  '7222968335',
   'B.Tech Data Science student with a strong foundation in Python, SQL, Machine Learning, and Data Analysis. Hands-on experience in AI/ML, Power BI, MongoDB, and Google Cloud through projects and technical programs. Seeking opportunities to apply data-driven problem-solving skills to real-world challenges.',
   'I focus on combining structured computer science fundamentals with practical data workflows—from querying relational and NoSQL databases to building analytical dashboards, machine learning pipelines, and cloud-based solutions.',
   'assets/profile.jpg',
