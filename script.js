@@ -948,6 +948,9 @@
     }
     resize();
     window.addEventListener('resize', resize);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(resize).observe(canvas.parentElement);
+    }
 
     function drawSlab(cx, cy, sw, sh, depth, color, active, label, idx, compact) {
       const lift = active ? -8 : 0;
@@ -992,12 +995,12 @@
       }
 
       ctx.shadowBlur = 0;
-      const labelY = y + sh / 2 + (compact ? (idx % 2 === 0 ? 18 : 34) : 24);
-      ctx.font = `700 ${compact ? 9.5 : 11}px "Space Grotesk", sans-serif`;
+      const labelY = y + sh / 2 + (compact ? (idx % 2 === 0 ? 18 : 34) : 26);
+      ctx.font = `700 ${compact ? 10 : 12.5}px "Space Grotesk", sans-serif`;
       ctx.fillStyle = currentMood === 'twilight' ? '#f6f7ff' : '#0f1224';
       ctx.textAlign = 'center';
       ctx.fillText(label, cx, labelY);
-      ctx.font = `600 ${compact ? 8 : 9.5}px "JetBrains Mono", monospace`;
+      ctx.font = `600 ${compact ? 8.5 : 10.5}px "JetBrains Mono", monospace`;
       ctx.fillStyle = color;
       ctx.fillText(`0${idx + 1}`, cx, y - sh / 2 - (compact ? 12 : 16));
       ctx.restore();
@@ -1009,12 +1012,12 @@
       const layers = MODELS[activeModel].layers;
       const count = layers.length;
       const compact = w < 560;
-      const padX = compact ? 38 : Math.max(66, w * 0.11);
+      const padX = compact ? 42 : Math.max(76, w * 0.11);
       const span = w - padX * 2;
       const step = span / (count - 1);
       const cy = h * (compact ? 0.46 : 0.49) + Math.sin(t * 1.1) * 4;
-      const sw = compact ? Math.min(44, step * 0.56) : Math.min(72, Math.max(48, step * 0.5));
-      const sh = compact ? Math.min(118, h * 0.36) : Math.min(146, h * 0.42);
+      const sw = compact ? Math.min(44, step * 0.56) : Math.min(84, Math.max(54, step * 0.5));
+      const sh = compact ? Math.min(118, h * 0.36) : Math.min(164, h * 0.44);
       const depth = compact ? 7 : 12;
       const isDark = currentMood === 'twilight';
 

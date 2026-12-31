@@ -2326,13 +2326,21 @@ main {
   grid-template-columns: 1fr;
 }
 
+.arch-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-outer);
+}
+
 @media (min-width: 1024px) {
   .arch-body {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .arch-canvas-wrap {
+  .arch-main {
     grid-column: span 8 / span 8;
     border-right: 1px solid var(--border-outer);
+    border-bottom: 0;
   }
   .arch-side {
     grid-column: span 4 / span 4;
@@ -2341,17 +2349,21 @@ main {
 
 .arch-canvas-wrap {
   position: relative;
+  flex: 1;
+  min-height: 325px;
   height: 325px;
   overflow: hidden;
 }
 
 @media (min-width: 640px) {
   .arch-canvas-wrap {
+    min-height: 390px;
     height: 390px;
   }
 }
 
 #arch-canvas {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -2359,8 +2371,9 @@ main {
 .arch-layers-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  padding: 0.9rem 1.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.35rem;
   border-top: 1px solid var(--border-outer);
   background: rgba(0, 0, 0, 0.16);
 }
