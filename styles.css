@@ -228,9 +228,7 @@ pre,
   backdrop-filter: blur(26px) saturate(185%);
   -webkit-backdrop-filter: blur(26px) saturate(185%);
   border: 1px solid var(--border-soft);
-  outline: 1px solid var(--border-outer);
-  outline-offset: -1px;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--border-outer);
   border-radius: 1.5rem;
 }
 
@@ -646,6 +644,7 @@ main {
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .brand-sub {
@@ -655,12 +654,28 @@ main {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 479px) {
+  .brand-sub {
+    display: none;
+  }
+  .brand-avatar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.7rem;
+  }
+  .icon-pill-btn {
+    width: 2.05rem;
+    height: 2.05rem;
+  }
 }
 
 .desktop-nav {
   display: none;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.15rem;
 }
 
 @media (min-width: 1024px) {
@@ -671,11 +686,22 @@ main {
 
 .nav-pill-link {
   border-radius: 9999px;
-  padding: 0.48rem 0.78rem;
-  font-size: 0.76rem;
+  padding: 0.44rem 0.68rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--text-secondary);
+  white-space: nowrap;
   transition: all 0.2s ease;
+}
+
+@media (min-width: 1200px) {
+  .desktop-nav {
+    gap: 0.25rem;
+  }
+  .nav-pill-link {
+    padding: 0.48rem 0.82rem;
+    font-size: 0.76rem;
+  }
 }
 
 .nav-pill-link:hover {
@@ -869,18 +895,19 @@ main {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 6.5rem 1.25rem 4rem;
+  padding: 7.5rem 1.25rem 4rem;
+  overflow-x: clip;
 }
 
 @media (min-width: 640px) {
   .hero-section {
-    padding: 7.5rem 2rem 4.5rem;
+    padding: 8rem 2rem 4.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   .hero-section {
-    padding: 7rem 3rem 4rem;
+    padding: 7.5rem 3rem 4.5rem;
   }
 }
 
@@ -888,13 +915,13 @@ main {
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
-  gap: 2.5rem;
+  gap: 3rem;
 }
 
 @media (min-width: 1024px) {
   .hero-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 2.5rem;
+    gap: 3rem;
   }
 }
 
@@ -1044,8 +1071,8 @@ main {
   position: relative;
   margin-inline: auto;
   width: 100%;
-  max-width: 290px;
-  height: 290px;
+  max-width: 276px;
+  height: 276px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1054,8 +1081,8 @@ main {
 
 @media (min-width: 640px) {
   .hero-visual {
-    max-width: 390px;
-    height: 390px;
+    max-width: 380px;
+    height: 380px;
   }
 }
 
@@ -1063,15 +1090,15 @@ main {
   .hero-visual {
     order: 2;
     grid-column: span 5 / span 5;
-    max-width: 450px;
-    height: 450px;
+    max-width: 440px;
+    height: 440px;
   }
 }
 
 .hero-orbit-dashed {
   pointer-events: none;
   position: absolute;
-  inset: -0.65rem;
+  inset: -0.35rem;
   border-radius: 9999px;
   border: 1.5px dashed rgba(92, 225, 230, 0.32);
   animation: spin 28s linear infinite;
@@ -1079,7 +1106,7 @@ main {
 
 .hero-orb {
   position: absolute;
-  inset: 0.5rem;
+  inset: 0.65rem;
   border-radius: 9999px;
   border: 1px solid var(--hero-orb-border);
   background: var(--hero-orb-bg);
@@ -1092,8 +1119,8 @@ main {
 .hero-photo-ring {
   position: relative;
   z-index: 10;
-  width: 82%;
-  height: 82%;
+  width: 78%;
+  height: 78%;
   border-radius: 9999px;
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.22);
@@ -1145,18 +1172,18 @@ main {
 }
 
 .hero-orbit-badge--tl {
-  top: 8%;
-  left: -4%;
+  top: 2%;
+  left: -2%;
 }
 
 .hero-orbit-badge--br {
-  bottom: 9%;
-  right: -4%;
+  bottom: 2%;
+  right: -2%;
 }
 
 .hero-orbit-badge--tr {
-  top: 22%;
-  right: -6%;
+  top: 24%;
+  right: -10%;
 }
 
 .orbit-dot {
@@ -1165,17 +1192,24 @@ main {
   border-radius: 999px;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px) {
   .hero-orbit-badge--tr {
     display: none;
   }
+}
+
+@media (max-width: 639px) {
+  .hero-orbit-badge {
+    font-size: 0.58rem;
+    padding: 0.36rem 0.72rem;
+  }
   .hero-orbit-badge--tl {
-    left: 0;
-    top: 2%;
+    left: -0.4rem;
+    top: -0.35rem;
   }
   .hero-orbit-badge--br {
-    right: 0;
-    bottom: 2%;
+    right: -0.4rem;
+    bottom: -0.35rem;
   }
 }
 
@@ -1440,14 +1474,35 @@ main {
   background: linear-gradient(to bottom, #e8ecf7, #c4cadc);
 }
 
+.about-left,
+.about-right,
+.cluster-canvas-card,
+.cluster-inspector,
+.arch-canvas-wrap,
+.arch-side,
+.contact-links-col,
+.contact-form-col,
+.deck-content {
+  min-width: 0;
+}
+
 .id-card-btn {
+  display: block;
   position: relative;
-  margin-top: -0.25rem;
+  margin-top: -0.2rem;
   width: 100%;
-  height: 480px;
+  height: 525px;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   text-align: left;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .id-card-btn {
+    height: 540px;
+  }
 }
 
 .id-card-btn:focus-visible {
@@ -1526,12 +1581,13 @@ main {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 215px;
+  height: 205px;
   border-radius: 1.25rem;
   overflow: hidden;
   border: 1px solid var(--border-soft);
-  margin-block: 0.85rem;
+  margin-block: 0.75rem;
   background: #0d1224;
+  flex-shrink: 0;
 }
 
 .id-photo-box img {
@@ -1677,7 +1733,7 @@ main {
 
 .flip-card-wrap {
   position: relative;
-  height: 276px;
+  height: 308px;
   perspective: 1200px;
 }
 
@@ -1701,10 +1757,11 @@ main {
 .flip-face {
   position: absolute;
   inset: 0;
-  padding: 1.5rem;
+  padding: 1.55rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 0.8rem;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -1834,18 +1891,19 @@ main {
 }
 
 .deck-toolbar {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
 
 .deck-counter-group {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .deck-counter {
@@ -1880,22 +1938,20 @@ main {
 .deck-stage {
   position: relative;
   width: 100%;
-  height: 590px;
-  padding-top: 2rem;
+  height: 675px;
 }
 
 @media (min-width: 640px) {
   .deck-stage {
-    height: 465px;
-    padding-top: 2.75rem;
+    height: 525px;
   }
 }
 
 .deck-card {
   position: absolute;
   inset-inline: 0;
-  top: 2.25rem;
-  height: 540px;
+  top: 3.4rem;
+  height: 615px;
   border-radius: 2rem;
   overflow: hidden;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, box-shadow 0.35s ease, border-color 0.35s ease;
@@ -1905,8 +1961,8 @@ main {
 
 @media (min-width: 640px) {
   .deck-card {
-    top: 3rem;
-    height: 410px;
+    top: 3.6rem;
+    height: 460px;
   }
 }
 
@@ -1928,23 +1984,25 @@ main {
 .deck-card-grid {
   display: grid;
   grid-template-columns: 1fr;
+  grid-template-rows: 175px minmax(0, 1fr);
   height: 100%;
 }
 
 @media (min-width: 640px) {
   .deck-card-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 1fr;
   }
 }
 
 .deck-visual {
   position: relative;
-  height: 195px;
+  height: 175px;
   background: linear-gradient(145deg, rgba(14, 18, 36, 0.95), rgba(8, 10, 20, 0.95));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.25rem;
+  padding: 2.6rem 1.25rem 0.9rem;
   overflow: hidden;
 }
 
@@ -1952,13 +2010,20 @@ main {
   .deck-visual {
     grid-column: span 5 / span 5;
     height: 100%;
+    padding: 1.5rem;
   }
 }
 
 .deck-visual svg {
   width: 100%;
   height: auto;
-  max-height: 220px;
+  max-height: 128px;
+}
+
+@media (min-width: 640px) {
+  .deck-visual svg {
+    max-height: 220px;
+  }
 }
 
 .deck-badges {
@@ -1993,18 +2058,18 @@ main {
 }
 
 .deck-content {
-  padding: 1.25rem 1.35rem;
+  padding: 1.35rem 1.35rem 1.25rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.9rem;
   overflow-y: auto;
 }
 
 @media (min-width: 640px) {
   .deck-content {
     grid-column: span 7 / span 7;
-    padding: 1.85rem 2rem;
+    padding: 2rem 2.15rem;
   }
 }
 
@@ -2151,7 +2216,7 @@ main {
 
 .cluster-viewport {
   position: relative;
-  height: 360px;
+  height: 400px;
   width: 100%;
   overflow: hidden;
   cursor: grab;
@@ -2159,7 +2224,7 @@ main {
 
 @media (min-width: 640px) {
   .cluster-viewport {
-    height: 410px;
+    height: 470px;
   }
 }
 
@@ -2276,13 +2341,13 @@ main {
 
 .arch-canvas-wrap {
   position: relative;
-  height: 310px;
+  height: 325px;
   overflow: hidden;
 }
 
 @media (min-width: 640px) {
   .arch-canvas-wrap {
-    height: 360px;
+    height: 390px;
   }
 }
 
@@ -2425,20 +2490,23 @@ main {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 
 @media (min-width: 1024px) {
   .flow-nodes-row {
     flex-direction: row;
-    align-items: center;
+    align-items: stretch;
     gap: 0;
   }
 }
 
 .flow-node {
+  display: flex;
+  flex-direction: column;
   position: relative;
   flex: 1;
+  min-width: 0;
   border-radius: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: linear-gradient(155deg, rgba(16, 20, 36, 0.92) 0%, rgba(10, 12, 22, 0.92) 100%);
@@ -2455,12 +2523,14 @@ main {
 }
 
 .flow-node.is-selected {
+  z-index: 2;
   border-color: rgba(92, 225, 230, 0.72);
   box-shadow: 0 0 0 1px rgba(92, 225, 230, 0.28), 0 18px 36px -14px rgba(0, 0, 0, 0.65);
 }
 
 .flow-node.is-running {
-  transform: scale(1.045);
+  z-index: 3;
+  transform: scale(1.025);
   border-color: var(--node-color, #5ce1e6);
   box-shadow: 0 0 34px -6px var(--node-color, #5ce1e6);
 }
@@ -2666,7 +2736,8 @@ main {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.25rem;
+  opacity: 0.62;
 }
 
 .finale-row {
@@ -2846,12 +2917,16 @@ main {
   display: block;
   margin-top: 0.1rem;
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .contact-meta-val {
+    font-size: 0.92rem;
+  }
 }
 
 .copy-pill-btn {
@@ -2967,7 +3042,7 @@ main {
 .site-footer {
   position: relative;
   z-index: 10;
-  padding: 1rem 1.25rem 6.5rem;
+  padding: 1.5rem 1.25rem 7.5rem;
 }
 
 @media (min-width: 1024px) {

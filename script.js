@@ -184,10 +184,17 @@
   }
 
   if (idCardBtn) {
-    idCardBtn.addEventListener('click', () => {
+    const flipIdCard = () => {
       idFlipped = !idFlipped;
       updateIdCardTransform();
       playTick(idFlipped ? 720 : 520, 0.055, 0.03);
+    };
+    idCardBtn.addEventListener('click', flipIdCard);
+    idCardBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        flipIdCard();
+      }
     });
   }
 
@@ -261,7 +268,7 @@
         entry.target.classList.add('is-visible');
         obs.unobserve(entry.target);
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.04, rootMargin: '0px 0px -20px 0px' });
     revealEls.forEach((el) => obs.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('is-visible'));
@@ -571,20 +578,20 @@
     if (!ctx) return;
 
     const nodes = [
-      { id: 'python', label: 'Python', cat: 'ai', color: '#5ce1e6', x: 0, y: 0, z: 0.4, desc: 'Primary language for data analysis, Scikit-learn modeling, NLP preprocessing, and scripting end-to-end ML pipelines.', links: ['numpy', 'pandas', 'sklearn', 'nlp', 'jupyter', 'colab'] },
-      { id: 'numpy', label: 'NumPy', cat: 'ai', color: '#8b7cff', x: -1.7, y: -0.9, z: 0.8, desc: 'Fast numerical computing, vectorized array transforms, and mathematical foundations for ML models.', links: ['python', 'pandas', 'sklearn'] },
-      { id: 'pandas', label: 'Pandas', cat: 'data', color: '#6fc4a6', x: 1.7, y: -0.8, z: 0.7, desc: 'DataFrame wrangling, cleaning missing values, aggregation, and preparing real-world datasets for BI and ML.', links: ['python', 'numpy', 'matplotlib', 'seaborn', 'powerbi', 'sql'] },
-      { id: 'matplotlib', label: 'Matplotlib', cat: 'data', color: '#a799ff', x: 2.3, y: 0.5, z: -0.4, desc: 'Core Python plotting library for diagnostic curves, distributions, and exploratory visual storytelling.', links: ['pandas', 'seaborn', 'jupyter'] },
-      { id: 'seaborn', label: 'Seaborn', cat: 'data', color: '#5ce1e6', x: 1.5, y: 1.4, z: 0.3, desc: 'Statistical visualization built on Matplotlib for correlation heatmaps, trends, and category comparisons.', links: ['pandas', 'matplotlib', 'powerbi'] },
-      { id: 'sklearn', label: 'Scikit-learn', cat: 'ai', color: '#ff8fa3', x: -1.8, y: 0.9, z: 0.5, desc: 'Supervised and unsupervised ML workflows including preprocessing, training, evaluation, and classification.', links: ['python', 'numpy', 'nlp', 'colab'] },
-      { id: 'nlp', label: 'NLP / Speech', cat: 'ai', color: '#ff8fa3', x: -0.8, y: 1.6, z: -0.6, desc: 'Text & speech distress pattern concepts behind the AI-Based Real-Time Stress & Trauma Assessment (SVI).', links: ['python', 'sklearn', 'colab'] },
-      { id: 'sql', label: 'SQL', cat: 'data', color: '#5ce1e6', x: 0.4, y: -1.6, z: -0.5, desc: 'Relational querying, joins, aggregations, and schema design across analytical workloads.', links: ['mysql', 'pandas', 'powerbi'] },
-      { id: 'mysql', label: 'MySQL', cat: 'data', color: '#8b7cff', x: -0.9, y: -1.7, z: -0.9, desc: 'Structured relational database management for storing normalized application and analytics tables.', links: ['sql', 'mongodb'] },
-      { id: 'mongodb', label: 'MongoDB', cat: 'data', color: '#6fc4a6', x: -2.2, y: -0.3, z: -1.0, desc: 'NoSQL document database used for flexible storage, collection queries, and hands-on data handling.', links: ['mysql', 'gcp', 'python'] },
-      { id: 'powerbi', label: 'Power BI', cat: 'data', color: '#ffd7a8', x: 2.4, y: -0.1, z: 1.0, desc: 'Interactive business intelligence dashboards and visual reports turning cleaned datasets into decisions.', links: ['pandas', 'sql', 'seaborn'] },
-      { id: 'gcp', label: 'Google Cloud', cat: 'cloud', color: '#5ce1e6', x: -0.2, y: -0.9, z: 1.7, desc: 'Hands-on cloud labs and services completed through Google Cloud Arcade & Facilitator Program (2026).', links: ['github', 'mongodb', 'colab'] },
-      { id: 'github', label: 'GitHub', cat: 'cloud', color: '#cdd2ea', x: -0.5, y: 0.4, z: -1.8, desc: 'Version control, repository management, and project collaboration workflow.', links: ['python', 'jupyter', 'gcp'] },
-      { id: 'jupyter', label: 'Jupyter / Colab', cat: 'cloud', color: '#a799ff', x: 0.9, y: 1.1, z: 1.5, desc: 'Interactive notebooks for iterative experimentation, visualization, and reproducible ML workflows.', links: ['python', 'matplotlib', 'sklearn', 'gcp', 'github'] },
+      { id: 'python', label: 'Python', cat: 'ai', color: '#5ce1e6', x: 0, y: 0.1, z: 0.6, desc: 'Primary language for data analysis, Scikit-learn modeling, NLP preprocessing, and scripting end-to-end ML pipelines.', links: ['numpy', 'pandas', 'sklearn', 'nlp', 'jupyter'] },
+      { id: 'numpy', label: 'NumPy', cat: 'ai', color: '#8b7cff', x: -2.2, y: -1.1, z: 1.1, desc: 'Fast numerical computing, vectorized array transforms, and mathematical foundations for ML models.', links: ['python', 'pandas', 'sklearn'] },
+      { id: 'pandas', label: 'Pandas', cat: 'data', color: '#6fc4a6', x: 2.1, y: -1.0, z: 1.0, desc: 'DataFrame wrangling, cleaning missing values, aggregation, and preparing real-world datasets for BI and ML.', links: ['python', 'numpy', 'matplotlib', 'seaborn', 'powerbi', 'sql'] },
+      { id: 'matplotlib', label: 'Matplotlib', cat: 'data', color: '#a799ff', x: 2.8, y: 0.7, z: -0.5, desc: 'Core Python plotting library for diagnostic curves, distributions, and exploratory visual storytelling.', links: ['pandas', 'seaborn', 'jupyter'] },
+      { id: 'seaborn', label: 'Seaborn', cat: 'data', color: '#5ce1e6', x: 1.9, y: 1.9, z: 0.4, desc: 'Statistical visualization built on Matplotlib for correlation heatmaps, trends, and category comparisons.', links: ['pandas', 'matplotlib', 'powerbi'] },
+      { id: 'sklearn', label: 'Scikit-learn', cat: 'ai', color: '#ff8fa3', x: -2.3, y: 1.1, z: 0.7, desc: 'Supervised and unsupervised ML workflows including preprocessing, training, evaluation, and classification.', links: ['python', 'numpy', 'nlp', 'jupyter'] },
+      { id: 'nlp', label: 'NLP / Speech', cat: 'ai', color: '#ff8fa3', x: -1.1, y: 2.1, z: -0.8, desc: 'Text & speech distress pattern concepts behind the AI-Based Real-Time Stress & Trauma Assessment (SVI).', links: ['python', 'sklearn', 'jupyter'] },
+      { id: 'sql', label: 'SQL', cat: 'data', color: '#5ce1e6', x: 0.5, y: -2.1, z: -0.7, desc: 'Relational querying, joins, aggregations, and schema design across analytical workloads.', links: ['mysql', 'pandas', 'powerbi'] },
+      { id: 'mysql', label: 'MySQL', cat: 'data', color: '#8b7cff', x: -1.3, y: -2.2, z: -1.2, desc: 'Structured relational database management for storing normalized application and analytics tables.', links: ['sql', 'mongodb'] },
+      { id: 'mongodb', label: 'MongoDB', cat: 'data', color: '#6fc4a6', x: -2.8, y: -0.4, z: -1.2, desc: 'NoSQL document database used for flexible storage, collection queries, and hands-on data handling.', links: ['mysql', 'gcp', 'python'] },
+      { id: 'powerbi', label: 'Power BI', cat: 'data', color: '#ffd7a8', x: 2.9, y: -0.2, z: 1.2, desc: 'Interactive business intelligence dashboards and visual reports turning cleaned datasets into decisions.', links: ['pandas', 'sql', 'seaborn'] },
+      { id: 'gcp', label: 'Google Cloud', cat: 'cloud', color: '#5ce1e6', x: -0.2, y: -1.2, z: 2.2, desc: 'Hands-on cloud labs and services completed through Google Cloud Arcade & Facilitator Program (2026).', links: ['github', 'mongodb', 'jupyter'] },
+      { id: 'github', label: 'GitHub', cat: 'cloud', color: '#cdd2ea', x: -0.7, y: 0.5, z: -2.4, desc: 'Version control, repository management, and project collaboration workflow.', links: ['python', 'jupyter', 'gcp'] },
+      { id: 'jupyter', label: 'Jupyter / Colab', cat: 'cloud', color: '#a799ff', x: 1.1, y: 1.5, z: 1.9, desc: 'Interactive notebooks for iterative experimentation, visualization, and reproducible ML workflows.', links: ['python', 'matplotlib', 'sklearn', 'gcp', 'github'] },
     ];
 
     const nodeMap = new Map(nodes.map((n) => [n.id, n]));
@@ -765,42 +772,64 @@
         });
       });
 
-      // Draw nodes sorted back-to-front
+      // Draw nodes sorted back-to-front with collision-aware pill labels
       const sorted = [...projected].sort((a, b) => b.z - a.z);
+      const placedRects = [];
+      const overlaps = (r) => placedRects.some((o) =>
+        !(r.x + r.w < o.x - 4 || r.x > o.x + o.w + 4 || r.y + r.h < o.y - 3 || r.y > o.y + o.h + 3)
+      );
+
+      // Draw all circles first
       sorted.forEach((p) => {
         const { node, sx, sy, scale } = p;
         const isSel = node.id === selectedId;
         const isLit = activeSet.has(node.id);
         const catMatch = filterCat === 'all' || node.cat === filterCat;
-        const alpha = !catMatch ? 0.2 : isLit ? 1 : 0.42;
-
-        ctx.globalAlpha = alpha;
-
+        ctx.globalAlpha = !catMatch ? 0.18 : isLit ? 1 : 0.45;
         if (isSel) {
           ctx.beginPath();
           ctx.arc(sx, sy, 22 * scale, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(92,225,230,0.22)';
           ctx.fill();
         }
-
         ctx.beginPath();
-        ctx.arc(sx, sy, (isSel ? 9 : 6.5) * scale, 0, Math.PI * 2);
+        ctx.arc(sx, sy, (isSel ? 9 : 6.2) * scale, 0, Math.PI * 2);
         ctx.fillStyle = node.color;
         ctx.fill();
+      });
 
-        const label = node.label;
-        ctx.font = `600 ${Math.round(11 * Math.max(0.86, Math.min(1.12, scale)))}px "Space Grotesk", sans-serif`;
-        const tw = ctx.measureText(label).width;
-        const pw = tw + 16;
-        const ph = 22;
-        const lx = sx - pw / 2;
-        const ly = sy + 12 * scale;
+      // Draw labels with priority: selected -> linked neighbors -> rest (skipping collisions)
+      const labelOrder = [...projected].sort((a, b) => {
+        const pa = a.node.id === selectedId ? 0 : activeSet.has(a.node.id) ? 1 : 2;
+        const pb = b.node.id === selectedId ? 0 : activeSet.has(b.node.id) ? 1 : 2;
+        return pa !== pb ? pa - pb : a.z - b.z;
+      });
 
-        ctx.fillStyle = isDark ? 'rgba(7, 10, 20, 0.82)' : 'rgba(255, 255, 255, 0.9)';
-        ctx.strokeStyle = isSel ? '#5ce1e6' : isDark ? 'rgba(255,255,255,0.14)' : 'rgba(78,88,160,0.22)';
-        ctx.lineWidth = isSel ? 1.5 : 1;
+      labelOrder.forEach((p) => {
+        const { node, sx, sy, scale } = p;
+        const isSel = node.id === selectedId;
+        const isLit = activeSet.has(node.id);
+        const catMatch = filterCat === 'all' || node.cat === filterCat;
+        if (!catMatch && !isSel) return;
+
+        const fs = Math.round(10.5 * Math.max(0.86, Math.min(1.08, scale)));
+        ctx.font = `600 ${fs}px "Space Grotesk", sans-serif`;
+        const tw = ctx.measureText(node.label).width;
+        const pw = tw + 14;
+        const ph = 20;
+        const lx = Math.max(8, Math.min(w - pw - 8, sx - pw / 2));
+        const ly = Math.max(8, Math.min(h - ph - 26, sy + 11 * scale));
+        const rect = { x: lx, y: ly, w: pw, h: ph };
+
+        if (!isSel && overlaps(rect)) return;
+        placedRects.push(rect);
+
+        ctx.globalAlpha = isSel ? 1 : isLit ? 0.94 : 0.65;
+        ctx.fillStyle = isDark ? 'rgba(7, 10, 20, 0.86)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.strokeStyle = isSel ? '#5ce1e6' : isDark ? 'rgba(255,255,255,0.16)' : 'rgba(78,88,160,0.22)';
+        ctx.lineWidth = isSel ? 1.6 : 1;
         ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(lx, ly, pw, ph, 11);
+        if (ctx.roundRect) ctx.roundRect(lx, ly, pw, ph, 10);
         else ctx.rect(lx, ly, pw, ph);
         ctx.fill();
         ctx.stroke();
@@ -808,7 +837,7 @@
         ctx.fillStyle = isDark ? '#f6f7ff' : '#0f1224';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(label, sx, ly + ph / 2);
+        ctx.fillText(node.label, lx + pw / 2, ly + ph / 2);
       });
 
       ctx.globalAlpha = 1;
@@ -920,57 +949,57 @@
     resize();
     window.addEventListener('resize', resize);
 
-    function drawSlab(cx, cy, sw, sh, depth, color, active, label, idx) {
+    function drawSlab(cx, cy, sw, sh, depth, color, active, label, idx, compact) {
       const lift = active ? -8 : 0;
       const y = cy + lift;
 
       ctx.save();
       if (active) {
         ctx.shadowColor = color;
-        ctx.shadowBlur = 28;
+        ctx.shadowBlur = 26;
       }
 
-      // 3D Isometric extruded face
       ctx.fillStyle = color + (active ? '44' : '22');
       ctx.strokeStyle = color + (active ? 'ee' : '88');
       ctx.lineWidth = active ? 2 : 1.25;
 
-      // Side edge
+      // Side extrusion edge
       ctx.beginPath();
       ctx.moveTo(cx - sw / 2, y - sh / 2);
-      ctx.lineTo(cx - sw / 2 + depth, y - sh / 2 - depth * 0.7);
-      ctx.lineTo(cx + sw / 2 + depth, y - sh / 2 - depth * 0.7);
-      ctx.lineTo(cx + sw / 2 + depth, y + sh / 2 - depth * 0.7);
+      ctx.lineTo(cx - sw / 2 + depth, y - sh / 2 - depth * 0.65);
+      ctx.lineTo(cx + sw / 2 + depth, y - sh / 2 - depth * 0.65);
+      ctx.lineTo(cx + sw / 2 + depth, y + sh / 2 - depth * 0.65);
       ctx.lineTo(cx + sw / 2, y + sh / 2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Front glass face
-      ctx.fillStyle = currentMood === 'twilight' ? 'rgba(12, 16, 32, 0.78)' : 'rgba(255, 255, 255, 0.85)';
+      // Front glass slab
+      ctx.fillStyle = currentMood === 'twilight' ? 'rgba(12, 16, 32, 0.82)' : 'rgba(255, 255, 255, 0.88)';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(cx - sw / 2, y - sh / 2, sw, sh, 12);
+      if (ctx.roundRect) ctx.roundRect(cx - sw / 2, y - sh / 2, sw, sh, compact ? 9 : 12);
       else ctx.rect(cx - sw / 2, y - sh / 2, sw, sh);
       ctx.fill();
       ctx.stroke();
 
-      // Internal neural nodes graphic
+      // Internal neural nodes
       for (let r = -1; r <= 1; r++) {
         const ny = y + r * (sh * 0.24);
         ctx.beginPath();
-        ctx.arc(cx, ny, active ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.arc(cx, ny, active ? (compact ? 4.2 : 5.5) : (compact ? 3 : 4), 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
       }
 
       ctx.shadowBlur = 0;
-      ctx.font = '700 11px "Space Grotesk", sans-serif';
+      const labelY = y + sh / 2 + (compact ? (idx % 2 === 0 ? 18 : 34) : 24);
+      ctx.font = `700 ${compact ? 9.5 : 11}px "Space Grotesk", sans-serif`;
       ctx.fillStyle = currentMood === 'twilight' ? '#f6f7ff' : '#0f1224';
       ctx.textAlign = 'center';
-      ctx.fillText(label, cx, y + sh / 2 + 22);
-      ctx.font = '600 9px "JetBrains Mono", monospace';
+      ctx.fillText(label, cx, labelY);
+      ctx.font = `600 ${compact ? 8 : 9.5}px "JetBrains Mono", monospace`;
       ctx.fillStyle = color;
-      ctx.fillText(`0${idx + 1}`, cx, y - sh / 2 - 14);
+      ctx.fillText(`0${idx + 1}`, cx, y - sh / 2 - (compact ? 12 : 16));
       ctx.restore();
     }
 
@@ -979,15 +1008,16 @@
       ctx.clearRect(0, 0, w, h);
       const layers = MODELS[activeModel].layers;
       const count = layers.length;
-      const padX = Math.max(54, w * 0.1);
+      const compact = w < 560;
+      const padX = compact ? 38 : Math.max(66, w * 0.11);
       const span = w - padX * 2;
       const step = span / (count - 1);
-      const cy = h * 0.5 + Math.sin(t * 1.1) * 4;
-      const sw = Math.min(72, Math.max(44, step * 0.52));
-      const sh = Math.min(138, h * 0.42);
+      const cy = h * (compact ? 0.46 : 0.49) + Math.sin(t * 1.1) * 4;
+      const sw = compact ? Math.min(44, step * 0.56) : Math.min(72, Math.max(48, step * 0.5));
+      const sh = compact ? Math.min(118, h * 0.36) : Math.min(146, h * 0.42);
+      const depth = compact ? 7 : 12;
       const isDark = currentMood === 'twilight';
 
-      // Draw connections + animated signal pulses
       for (let i = 0; i < count - 1; i++) {
         const x1 = padX + i * step + sw / 2;
         const x2 = padX + (i + 1) * step - sw / 2;
@@ -1006,7 +1036,7 @@
             const px = x1 + (x2 - x1) * p;
             const py = y1 + (y2 - y1) * p;
             ctx.beginPath();
-            ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+            ctx.arc(px, py, compact ? 2.2 : 2.8, 0, Math.PI * 2);
             ctx.fillStyle = layers[i].color;
             ctx.fill();
           }
@@ -1015,7 +1045,7 @@
 
       layers.forEach((layer, idx) => {
         const cx = padX + idx * step;
-        drawSlab(cx, cy, sw, sh, 12, layer.color, idx === activeLayer, layer.name, idx);
+        drawSlab(cx, cy, sw, sh, depth, layer.color, idx === activeLayer, layer.name, idx, compact);
       });
 
       if (!prefersReducedMotion) requestAnimationFrame(render);
