@@ -144,13 +144,23 @@
 
   <main id="main-content">
     <!-- ================================================================
-         HERO SECTION
+         HERO SECTION — PROMINENT PROFILE WINDOW
          ================================================================ -->
     <section class="hero" id="home">
       <div class="hero-orb hero-orb--purple" aria-hidden="true"></div>
       <div class="hero-orb hero-orb--blue" aria-hidden="true"></div>
 
-      <div class="container hero-grid">
+      <div class="container">
+        <div class="window-panel window-panel--hero">
+          <div class="window-bar" aria-hidden="true">
+            <div class="window-bar-left">
+              <span class="window-signal window-signal--emerald"></span>
+              <span class="window-title">Profile Overview</span>
+            </div>
+            <span class="window-meta">01 / Portfolio</span>
+          </div>
+          <div class="window-body window-body--hero">
+            <div class="hero-grid">
         <div class="hero-content">
           <div class="hero-status hero-anim" style="--delay: 40ms;">
             <span class="status-dot" aria-hidden="true"></span>
@@ -284,6 +294,9 @@
             </div>
           </div>
         </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <a href="#about" class="scroll-cue" aria-label="Scroll to About section">
@@ -295,12 +308,21 @@
     <!-- ================================================================
          ABOUT SECTION
          ================================================================ -->
-    <section class="section section-alt" id="about">
+    <section class="section" id="about">
       <div class="container">
-        <div class="section-header reveal">
-          <span class="eyebrow">Profile</span>
-          <h2 class="section-title">About <em class="serif-accent">Me</em></h2>
-        </div>
+        <div class="window-panel window-panel--about reveal">
+          <div class="window-bar" aria-hidden="true">
+            <div class="window-bar-left">
+              <span class="window-signal window-signal--indigo"></span>
+              <span class="window-title">About</span>
+            </div>
+            <span class="window-meta">02 / Profile</span>
+          </div>
+          <div class="window-body">
+            <div class="section-header">
+              <span class="eyebrow">Profile</span>
+              <h2 class="section-title">About <em class="serif-accent">Me</em></h2>
+            </div>
 
         <div class="about-layout">
           <div class="glass-card about-narrative reveal" style="--delay: 80ms;">
@@ -397,6 +419,8 @@
             </article>
           </div>
         </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -405,9 +429,18 @@
          ================================================================ -->
     <section class="section" id="skills">
       <div class="container">
-        <div class="section-header section-header--center reveal">
-          <span class="eyebrow">Capabilities</span>
-          <h2 class="section-title">Technical <em class="serif-accent gradient-text">Skills</em></h2>
+        <div class="window-panel window-panel--skills reveal">
+          <div class="window-bar" aria-hidden="true">
+            <div class="window-bar-left">
+              <span class="window-signal window-signal--cyan"></span>
+              <span class="window-title">Technical Skills</span>
+            </div>
+            <span class="window-meta">03 / Capabilities</span>
+          </div>
+          <div class="window-body">
+            <div class="section-header section-header--center">
+              <span class="eyebrow">Capabilities</span>
+              <h2 class="section-title">Technical <em class="serif-accent gradient-text">Skills</em></h2>
           <p class="section-subtitle">
             Core languages, data science libraries, databases, visualization platforms, and cloud technologies I work
             with across projects and technical programs.
@@ -600,17 +633,28 @@
             </div>
           </article>
         </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ================================================================
          PROJECTS SECTION
          ================================================================ -->
-    <section class="section section-alt" id="projects">
+    <section class="section" id="projects">
       <div class="container">
-        <div class="section-header reveal">
-          <span class="eyebrow">Selected Work</span>
-          <h2 class="section-title">Featured <em class="serif-accent gradient-text">Projects</em></h2>
+        <div class="window-panel window-panel--projects reveal">
+          <div class="window-bar" aria-hidden="true">
+            <div class="window-bar-left">
+              <span class="window-signal window-signal--amber"></span>
+              <span class="window-title">Featured Projects</span>
+            </div>
+            <span class="window-meta">04 / Selected Work</span>
+          </div>
+          <div class="window-body">
+            <div class="section-header">
+              <span class="eyebrow">Selected Work</span>
+              <h2 class="section-title">Featured <em class="serif-accent gradient-text">Projects</em></h2>
           <p class="section-subtitle">
             Applied work spanning AI-assisted NLP &amp; speech assessment, Power BI business analytics, and MongoDB
             database management.
@@ -868,6 +912,8 @@
             </article>
           </div>
         </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -876,9 +922,18 @@
          ================================================================ -->
     <section class="section" id="experience">
       <div class="container">
-        <div class="section-header section-header--center reveal">
-          <span class="eyebrow">Programs &amp; Practice</span>
-          <h2 class="section-title">Experience <em class="serif-accent gradient-text">Timeline</em></h2>
+        <div class="window-panel window-panel--experience reveal">
+          <div class="window-bar" aria-hidden="true">
+            <div class="window-bar-left">
+              <span class="window-signal window-signal--indigo"></span>
+              <span class="window-title">Experience Timeline</span>
+            </div>
+            <span class="window-meta">05 / Programs</span>
+          </div>
+          <div class="window-body">
+            <div class="section-header section-header--center">
+              <span class="eyebrow">Programs &amp; Practice</span>
+              <h2 class="section-title">Experience <em class="serif-accent gradient-text">Timeline</em></h2>
           <p class="section-subtitle">
             Hands-on technical programs and cloud learning initiatives building practical engineering readiness.
           </p>
@@ -917,17 +972,28 @@
             </div>
           </article>
         </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ================================================================
          CERTIFICATIONS & EDUCATION
          ================================================================ -->
-    <section class="section section-alt" id="credentials">
+    <section class="section" id="credentials">
       <div class="container">
-        <div class="dual-section-grid">
+        <div class="dual-section-grid dual-section-grid--windows">
           <!-- Certifications -->
-          <div id="certifications" class="reveal" style="--delay: 80ms;">
+          <div class="window-panel window-panel--sub reveal" style="--delay: 80ms;">
+            <div class="window-bar" aria-hidden="true">
+              <div class="window-bar-left">
+                <span class="window-signal window-signal--cyan"></span>
+                <span class="window-title">Certifications</span>
+              </div>
+              <span class="window-meta">06 / Credentials</span>
+            </div>
+            <div class="window-body window-body--compact">
+              <div id="certifications">
             <div class="section-header" style="margin-bottom: 1.5rem;">
               <span class="eyebrow">Credentials</span>
               <h2 class="section-title" style="font-size: clamp(1.75rem, 3vw, 2.3rem);">Certifications</h2>
@@ -986,7 +1052,19 @@
           </div>
 
           <!-- Education -->
-          <div id="education" class="reveal" style="--delay: 160ms;">
+            </div>
+          </div>
+
+          <div class="window-panel window-panel--sub reveal" style="--delay: 160ms;">
+            <div class="window-bar" aria-hidden="true">
+              <div class="window-bar-left">
+                <span class="window-signal window-signal--amber"></span>
+                <span class="window-title">Education</span>
+              </div>
+              <span class="window-meta">07 / Academics</span>
+            </div>
+            <div class="window-body window-body--compact">
+              <div id="education">
             <div class="section-header" style="margin-bottom: 1.5rem;">
               <span class="eyebrow">Academics</span>
               <h2 class="section-title" style="font-size: clamp(1.75rem, 3vw, 2.3rem);">Education</h2>
@@ -1035,6 +1113,8 @@
               </article>
             </div>
           </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1044,9 +1124,18 @@
          ================================================================ -->
     <section class="section" id="contact">
       <div class="container">
-        <div class="section-header section-header--center reveal">
-          <span class="eyebrow">Get In Touch</span>
-          <h2 class="section-title">Let's <em class="serif-accent gradient-text">Connect</em></h2>
+        <div class="window-panel window-panel--contact reveal">
+          <div class="window-bar" aria-hidden="true">
+            <div class="window-bar-left">
+              <span class="window-signal window-signal--emerald"></span>
+              <span class="window-title">Contact</span>
+            </div>
+            <span class="window-meta">08 / Connect</span>
+          </div>
+          <div class="window-body">
+            <div class="section-header section-header--center">
+              <span class="eyebrow">Get In Touch</span>
+              <h2 class="section-title">Let's <em class="serif-accent gradient-text">Connect</em></h2>
           <p class="section-subtitle">
             Open to internships, placements, data science projects, and technical collaborations. Feel free to reach out
             directly.
@@ -1206,6 +1295,8 @@
             </form>
           </div>
         </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -1213,7 +1304,9 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-inner">
+      <div class="window-panel window-panel--footer">
+        <div class="window-body window-body--footer">
+          <div class="footer-inner">
         <div class="footer-brand">
           <a href="#home" class="brand">
             <span class="brand-mark" aria-hidden="true">YS</span>
@@ -1241,6 +1334,8 @@
             <path d="m18 15-6-6-6 6"></path>
           </svg>
         </a>
+      </div>
+        </div>
       </div>
     </div>
   </footer>
