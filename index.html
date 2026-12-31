@@ -7,7 +7,7 @@
   <title>Yashwant Singh — Data Science Student | AI/ML Enthusiast | Python Developer</title>
   <meta name="description"
     content="Personal portfolio of Yashwant Singh, a B.Tech Data Science student specializing in Python, Machine Learning, AI, and Data Analytics." />
-  <meta name="theme-color" content="#05060b" />
+  <meta name="theme-color" content="#04050c" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
   <!-- Open Graph -->
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
@@ -31,9 +31,18 @@
   <!-- Scroll Progress Indicator -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Ambient Neural Canvas & Subtle Grid -->
+  <!-- Ambient Aurora Backdrop, Neural Canvas & Subtle Grid -->
+  <div class="aurora-backdrop" aria-hidden="true">
+    <span class="aurora-blob aurora-blob--indigo"></span>
+    <span class="aurora-blob aurora-blob--cyan"></span>
+    <span class="aurora-blob aurora-blob--amber"></span>
+  </div>
   <canvas id="neural-canvas" aria-hidden="true"></canvas>
   <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- Ambient Background Audio (Muted by default, never autoplays).
+       Replace assets/ambient-theme.mp3 with your own ambient audio track. -->
+  <audio id="ambient-audio" src="assets/ambient-theme.mp3" loop preload="none" muted></audio>
 
   <!-- Sticky Navigation Bar -->
   <header class="navbar" id="navbar">
@@ -57,12 +66,85 @@
         <a href="#contact" class="btn btn-primary btn-nav">Let's Connect</a>
       </nav>
 
-      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"
-        aria-controls="nav-menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+      <div class="nav-controls">
+        <!-- Ambient Sound Control (Starts muted, never autoplays) -->
+        <div class="sound-control" id="sound-control">
+          <button type="button" class="sound-toggle" id="sound-toggle" aria-label="Turn on ambient background sound (currently muted)"
+            aria-pressed="false" aria-controls="sound-panel" title="Toggle ambient sound">
+            <span class="sound-eq" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <svg class="sound-icon sound-icon--muted" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <svg class="sound-icon sound-icon--on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span class="sound-label" id="sound-label">Sound Off</span>
+          </button>
+
+          <button type="button" class="sound-menu-btn" id="sound-menu-btn" aria-label="Open ambient sound controls"
+            aria-expanded="false" aria-controls="sound-panel" title="Sound settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="sound-panel" id="sound-panel" role="dialog" aria-label="Ambient background sound controls" hidden>
+            <div class="sound-panel-head">
+              <div>
+                <span class="sound-panel-kicker">Ambient Audio</span>
+                <p class="sound-panel-title">Subtle Theme Loop</p>
+              </div>
+              <span class="sound-state-pill" id="sound-state-pill">Muted</span>
+            </div>
+
+            <div class="sound-panel-row">
+              <button type="button" class="sound-action-btn" id="sound-play-btn" aria-pressed="false">
+                <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+                <span id="sound-play-label">Play</span>
+              </button>
+
+              <button type="button" class="sound-action-btn" id="sound-mute-btn" aria-pressed="true">
+                <span id="sound-mute-label">Unmute</span>
+              </button>
+            </div>
+
+            <div class="sound-volume-group">
+              <div class="sound-volume-head">
+                <label for="sound-volume">Volume</label>
+                <span id="sound-volume-value">35%</span>
+              </div>
+              <input type="range" id="sound-volume" class="sound-slider" min="0" max="100" step="1" value="35"
+                aria-label="Ambient sound volume" />
+            </div>
+
+            <p class="sound-panel-note" id="sound-panel-note" role="status" aria-live="polite">
+              Starts muted by default. Source: <code>assets/ambient-theme.mp3</code>
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"
+          aria-controls="nav-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
   </header>
   <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
@@ -155,21 +237,26 @@
 
         <!-- Portrait Visual (Automatically displays uploaded photo placed at assets/profile.jpg) -->
         <div class="hero-visual hero-anim" style="--delay: 260ms;">
-          <div class="portrait-stage">
+          <div class="portrait-stage" id="portrait-stage">
+            <div class="portrait-aura" aria-hidden="true"></div>
             <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
             <div class="orbit-ring orbit-ring--inner" aria-hidden="true">
               <span class="orbit-dot"></span>
             </div>
 
-            <div class="portrait-frame">
+            <div class="portrait-frame" id="portrait-frame">
+              <div class="portrait-ring-glow" aria-hidden="true"></div>
               <div class="portrait-inner">
                 <!--
                   PROFILE PHOTO:
                   Save your uploaded photograph at: assets/profile.jpg
                   It will automatically replace the monogram frame below.
                 -->
-                <img src="assets/profile.jpg" alt="Yashwant Singh — B.Tech Data Science Student" class="portrait-img"
-                  id="profile-photo" loading="eager" />
+                <img src="assets/profile.jpg"
+                  alt="Yashwant Singh, B.Tech Data Science student, standing at a podium in a navy blazer and tie"
+                  class="portrait-img" id="profile-photo" loading="eager" decoding="async" />
+
+                <div class="portrait-sheen" aria-hidden="true"></div>
 
                 <div class="portrait-fallback" id="profile-fallback" hidden>
                   <span class="portrait-monogram" aria-hidden="true">YS</span>
@@ -181,12 +268,17 @@
               </div>
             </div>
 
+            <div class="portrait-caption" aria-hidden="true">
+              <span class="caption-dot"></span>
+              <span>B.Tech DS &middot; Bhopal</span>
+            </div>
+
             <div class="float-chip float-chip--1" aria-hidden="true">
               <span class="chip-dot" style="background: #a78bfa;"></span>
               <span>Python</span>
             </div>
             <div class="float-chip float-chip--2" aria-hidden="true">
-              <span class="chip-dot" style="background: #38bdf8;"></span>
+              <span class="chip-dot" style="background: #22d3ee;"></span>
               <span>AI / ML</span>
             </div>
             <div class="float-chip float-chip--3" aria-hidden="true">
@@ -214,7 +306,7 @@
       <div class="container">
         <div class="section-header reveal">
           <span class="eyebrow">Profile</span>
-          <h2 class="section-title">About Me</h2>
+          <h2 class="section-title">About <em class="serif-accent">Me</em></h2>
         </div>
 
         <div class="about-layout">
@@ -322,7 +414,7 @@
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="eyebrow">Capabilities</span>
-          <h2 class="section-title">Technical <span class="gradient-text">Skills</span></h2>
+          <h2 class="section-title">Technical <em class="serif-accent gradient-text">Skills</em></h2>
           <p class="section-subtitle">
             Core languages, data science libraries, databases, visualization platforms, and cloud technologies I work
             with across projects and technical programs.
@@ -525,7 +617,7 @@
       <div class="container">
         <div class="section-header reveal">
           <span class="eyebrow">Selected Work</span>
-          <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
+          <h2 class="section-title">Featured <em class="serif-accent gradient-text">Projects</em></h2>
           <p class="section-subtitle">
             Applied work spanning AI-assisted NLP &amp; speech assessment, Power BI business analytics, and MongoDB
             database management.
@@ -576,7 +668,7 @@
             </div>
 
             <!-- Interactive Conceptual Pipeline & SVI Risk-Level Visualizer -->
-            <div class="svi-visual" aria-label="Conceptual Stress Vulnerability Index visualization">
+            <div class="svi-visual" id="svi-visual" data-tier="low" aria-label="Conceptual Stress Vulnerability Index visualization">
               <div class="svi-header">
                 <div class="svi-window-dots" aria-hidden="true">
                   <span></span><span></span><span></span>
@@ -793,7 +885,7 @@
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="eyebrow">Programs &amp; Practice</span>
-          <h2 class="section-title">Experience <span class="gradient-text">Timeline</span></h2>
+          <h2 class="section-title">Experience <em class="serif-accent gradient-text">Timeline</em></h2>
           <p class="section-subtitle">
             Hands-on technical programs and cloud learning initiatives building practical engineering readiness.
           </p>
@@ -961,7 +1053,7 @@
       <div class="container">
         <div class="section-header section-header--center reveal">
           <span class="eyebrow">Get In Touch</span>
-          <h2 class="section-title">Let's <span class="gradient-text">Connect</span></h2>
+          <h2 class="section-title">Let's <em class="serif-accent gradient-text">Connect</em></h2>
           <p class="section-subtitle">
             Open to internships, placements, data science projects, and technical collaborations. Feel free to reach out
             directly.

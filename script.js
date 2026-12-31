@@ -284,6 +284,7 @@ const SVI_TIERS = {
 
 function initSviPreview() {
   const tierButtons = document.querySelectorAll('.tier-btn');
+  const sviVisual = document.getElementById('svi-visual');
   const sviActiveLabel = document.getElementById('svi-active-label');
   const sviMeterFill = document.getElementById('svi-meter-fill');
   const sviTierDesc = document.getElementById('svi-tier-desc');
@@ -302,6 +303,7 @@ function initSviPreview() {
         btn.setAttribute('aria-selected', String(isSelected));
       });
 
+      if (sviVisual) sviVisual.setAttribute('data-tier', key);
       if (sviActiveLabel) sviActiveLabel.textContent = info.label;
       if (sviMeterFill) {
         sviMeterFill.style.width = info.width;
@@ -315,16 +317,22 @@ window.initSviPreview = initSviPreview;
 initSviPreview();
 
 /* --------------------------------------------------------------------------
-   Copy to Clipboard Buttons
+   Copy to Clipboard Buttons (with instant checkmark confirmation)
    -------------------------------------------------------------------------- */
+const COPY_ICON_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>';
+const CHECK_ICON_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
 document.querySelectorAll('[data-copy]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const text = btn.getAttribute('data-copy');
     if (!text) return;
 
+    let copied = false;
     try {
       await navigator.clipboard.writeText(text);
-      showToast(`Copied: ${text}`);
+      copied = true;
     } catch {
       const temp = document.createElement('textarea');
       temp.value = text;
@@ -333,15 +341,326 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
       document.body.appendChild(temp);
       temp.select();
       try {
-        document.execCommand('copy');
-        showToast(`Copied: ${text}`);
+        copied = document.execCommand('copy');
       } catch {
-        showToast('Could not copy automatically.');
+        copied = false;
       }
       temp.remove();
     }
+
+    if (copied) {
+      btn.classList.add('copied');
+      btn.innerHTML = CHECK_ICON_SVG;
+      showToast(`Copied: ${text}`);
+      window.setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = COPY_ICON_SVG;
+      }, 1800);
+    } else {
+      showToast('Could not copy automatically.');
+    }
   });
 });
+
+/* --------------------------------------------------------------------------
+   Ambient Background Sound Controller
+   Starts muted & paused by default. Never autoplays.
+   Replace assets/ambient-theme.mp3 with your own ambient audio file.
+   -------------------------------------------------------------------------- */
+(function initAmbientAudio() {
+  const AUDIO_PLACEHOLDER_PATH = 'assets/ambient-theme.mp3';
+  const audio = document.getElementById('ambient-audio');
+  const control = document.getElementById('sound-control');
+  const toggleBtn = document.getElementById('sound-toggle');
+  const labelEl = document.getElementById('sound-label');
+  const menuBtn = document.getElementById('sound-menu-btn');
+  const panel = document.getElementById('sound-panel');
+  const statePill = document.getElementById('sound-state-pill');
+  const playBtn = document.getElementById('sound-play-btn');
+  const playLabel = document.getElementById('sound-play-label');
+  const muteBtn = document.getElementById('sound-mute-btn');
+  const muteLabel = document.getElementById('sound-mute-label');
+  const volumeSlider = document.getElementById('sound-volume');
+  const volumeValue = document.getElementById('sound-volume-value');
+  const noteEl = document.getElementById('sound-panel-note');
+
+  if (!audio || !control || !toggleBtn || !panel) return;
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let isPlaying = false;
+  let isMuted = true;
+  let audioMissing = false;
+  let currentVolume = 0.35;
+
+  // Enforce muted & paused default on every load (no autoplay)
+  audio.muted = true;
+  audio.volume = currentVolume;
+  audio.pause();
+
+  if (prefersReduced && noteEl) {
+    noteEl.innerHTML =
+      'Reduced motion detected: visual equalizer paused. Audio stays muted until enabled. Source: <code>' +
+      AUDIO_PLACEHOLDER_PATH +
+      '</code>';
+  }
+
+  function updateUI(customNote) {
+    const activeSound = isPlaying && !isMuted && !audioMissing;
+    control.classList.toggle('is-playing', activeSound);
+    control.classList.toggle('is-missing', audioMissing);
+
+    toggleBtn.setAttribute('aria-pressed', String(activeSound));
+    toggleBtn.setAttribute(
+      'aria-label',
+      audioMissing
+        ? 'Ambient audio placeholder — add assets/ambient-theme.mp3 to enable sound'
+        : activeSound
+        ? 'Mute ambient background sound (currently playing)'
+        : 'Turn on ambient background sound (currently muted)'
+    );
+
+    if (labelEl) {
+      labelEl.textContent = activeSound ? 'Sound On' : 'Sound Off';
+    }
+    if (statePill) {
+      statePill.textContent = audioMissing
+        ? 'No Audio'
+        : activeSound
+        ? 'Playing'
+        : isPlaying && isMuted
+        ? 'Muted'
+        : 'Muted';
+    }
+    if (playBtn) {
+      playBtn.setAttribute('aria-pressed', String(isPlaying && !audioMissing));
+    }
+    if (playLabel) {
+      playLabel.textContent = isPlaying && !audioMissing ? 'Pause' : 'Play';
+    }
+    if (muteBtn) {
+      muteBtn.setAttribute('aria-pressed', String(isMuted));
+    }
+    if (muteLabel) {
+      muteLabel.textContent = isMuted ? 'Unmute' : 'Mute';
+    }
+    if (volumeValue) {
+      volumeValue.textContent = `${Math.round(currentVolume * 100)}%`;
+    }
+    if (noteEl && customNote) {
+      noteEl.innerHTML = customNote;
+    }
+  }
+
+  function setPanelOpen(open) {
+    panel.hidden = !open;
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  async function tryPlay() {
+    // On HTTP(S), verify placeholder file exists first so the browser doesn't log noisy 404 media errors
+    if (window.location.protocol !== 'file:') {
+      try {
+        const res = await fetch(AUDIO_PLACEHOLDER_PATH, { method: 'HEAD' });
+        if (!res.ok) {
+          audioMissing = true;
+          isPlaying = false;
+          isMuted = true;
+          audio.muted = true;
+          updateUI(
+            `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
+          );
+          setPanelOpen(true);
+          showToast(`No audio file yet. Add ${AUDIO_PLACEHOLDER_PATH} to enable ambient sound.`, 4200);
+          return false;
+        }
+      } catch {
+        audioMissing = true;
+        isPlaying = false;
+        isMuted = true;
+        audio.muted = true;
+        updateUI(
+          `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
+        );
+        setPanelOpen(true);
+        showToast(`No audio file yet. Add ${AUDIO_PLACEHOLDER_PATH} to enable ambient sound.`, 4200);
+        return false;
+      }
+    }
+
+    audioMissing = false;
+    audio.volume = currentVolume;
+    audio.muted = isMuted;
+
+    try {
+      await audio.play();
+      isPlaying = true;
+      updateUI(
+        isMuted
+          ? `Loop loaded &amp; muted. Click Unmute to listen. Source: <code>${AUDIO_PLACEHOLDER_PATH}</code>`
+          : `Playing ambient loop at ${Math.round(currentVolume * 100)}%.`
+      );
+      return true;
+    } catch {
+      audioMissing = true;
+      isPlaying = false;
+      isMuted = true;
+      audio.muted = true;
+      updateUI(
+        `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
+      );
+      showToast(`Unable to play ${AUDIO_PLACEHOLDER_PATH}. Add a valid MP3 file to enable sound.`, 4200);
+      return false;
+    }
+  }
+
+  function pauseAudio() {
+    audio.pause();
+    isPlaying = false;
+    updateUI(`Paused. Source: <code>${AUDIO_PLACEHOLDER_PATH}</code>`);
+  }
+
+  toggleBtn.addEventListener('click', async () => {
+    if (isPlaying && !isMuted) {
+      isMuted = true;
+      audio.muted = true;
+      pauseAudio();
+      showToast('Ambient sound muted');
+    } else {
+      isMuted = false;
+      audio.muted = false;
+      const ok = await tryPlay();
+      if (ok) showToast('Ambient sound enabled');
+    }
+  });
+
+  if (menuBtn) {
+    menuBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setPanelOpen(panel.hidden);
+    });
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener('click', async () => {
+      if (isPlaying && !audioMissing) {
+        pauseAudio();
+      } else {
+        await tryPlay();
+      }
+    });
+  }
+
+  if (muteBtn) {
+    muteBtn.addEventListener('click', async () => {
+      isMuted = !isMuted;
+      audio.muted = isMuted;
+      if (!isMuted && !isPlaying) {
+        await tryPlay();
+      } else {
+        updateUI(
+          isMuted
+            ? `Muted. Source: <code>${AUDIO_PLACEHOLDER_PATH}</code>`
+            : `Playing ambient loop at ${Math.round(currentVolume * 100)}%.`
+        );
+      }
+    });
+  }
+
+  if (volumeSlider) {
+    volumeSlider.addEventListener('input', () => {
+      const val = Number(volumeSlider.value);
+      currentVolume = Math.min(1, Math.max(0, val / 100));
+      audio.volume = currentVolume;
+      if (currentVolume === 0 && !isMuted) {
+        isMuted = true;
+        audio.muted = true;
+      } else if (currentVolume > 0 && isMuted && isPlaying) {
+        isMuted = false;
+        audio.muted = false;
+      }
+      updateUI();
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!panel.hidden && !control.contains(event.target)) {
+      setPanelOpen(false);
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      setPanelOpen(false);
+      menuBtn?.focus();
+    }
+  });
+
+  audio.addEventListener('error', () => {
+    audioMissing = true;
+    isPlaying = false;
+    isMuted = true;
+    audio.muted = true;
+    updateUI(
+      `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
+    );
+  });
+
+  updateUI();
+})();
+
+/* --------------------------------------------------------------------------
+   Subtle Cursor Spotlight on Glass Cards & Portrait Tilt Parallax
+   Respects prefers-reduced-motion and touch-only devices.
+   -------------------------------------------------------------------------- */
+(function initInteractiveLighting() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (prefersReduced || !finePointer) return;
+
+  let activeCard = null;
+  let rafPending = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      const card = event.target.closest?.('.glass-card');
+      if (!card) return;
+      activeCard = card;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        if (activeCard) {
+          const rect = activeCard.getBoundingClientRect();
+          activeCard.style.setProperty('--mx', `${Math.round(lastX - rect.left)}px`);
+          activeCard.style.setProperty('--my', `${Math.round(lastY - rect.top)}px`);
+        }
+        rafPending = false;
+      });
+    },
+    { passive: true }
+  );
+
+  // Subtle 3D tilt on Hero Portrait Frame
+  const portraitStage = document.getElementById('portrait-stage');
+  const portraitFrame = document.getElementById('portrait-frame');
+  if (portraitStage && portraitFrame) {
+    portraitStage.addEventListener('pointermove', (event) => {
+      const rect = portraitStage.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / rect.width - 0.5;
+      const py = (event.clientY - rect.top) / rect.height - 0.5;
+      const rx = (-py * 7).toFixed(2);
+      const ry = (px * 8).toFixed(2);
+      portraitFrame.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+    });
+    portraitStage.addEventListener('pointerleave', () => {
+      portraitFrame.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    });
+  }
+})();
 
 /* --------------------------------------------------------------------------
    Contact Form -> Secure Supabase Edge Function Submission
