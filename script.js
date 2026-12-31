@@ -1,879 +1,1331 @@
 /* ==========================================================================
-   YASHWANT SINGH — PORTFOLIO INTERACTIONS & CONFIGURATION
+   YASHWANT SINGH — GLASSMORPHIC 3D PORTFOLIO INTERACTIONS
    ========================================================================== */
 
-/**
- * Optional Project Links Config
- * Leave blank ('') until you have a real repository or live demo URL.
- * Buttons are only rendered when a non-empty URL is provided.
- */
-const PROJECT_LINKS = {
-  'project-01-links': {
-    github: '',
-    demo: '',
-  },
-  'project-02-links': {
-    github: '',
-    demo: '',
-  },
-  'project-03-links': {
-    github: '',
-    demo: '',
-  },
-};
+(function () {
+  'use strict';
 
-const CONTACT_EMAIL = 'Yashwant.singh.ds@gmail.com';
-const RESUME_PATH = 'assets/resume.pdf';
+  const RESUME_PATH = 'assets/resume.pdf';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* --------------------------------------------------------------------------
-   Helpers: Toast Notifications
-   -------------------------------------------------------------------------- */
-const toastEl = document.getElementById('toast');
-const toastMsgEl = document.getElementById('toast-message');
-let toastTimer = null;
+  /* ------------------------------------------------------------------------
+     1. Toast Helper & Footer Year
+     ------------------------------------------------------------------------ */
+  const toastEl = document.getElementById('toast');
+  const toastMsgEl = document.getElementById('toast-message');
+  let toastTimer = null;
 
-function showToast(message, duration = 3400) {
-  if (!toastEl || !toastMsgEl) return;
-  toastMsgEl.textContent = message;
-  toastEl.classList.add('show');
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toastEl.classList.remove('show');
-  }, duration);
-}
-
-/* --------------------------------------------------------------------------
-   Footer Year
-   -------------------------------------------------------------------------- */
-const yearEl = document.getElementById('current-year');
-if (yearEl) {
-  yearEl.textContent = String(new Date().getFullYear());
-}
-
-/* --------------------------------------------------------------------------
-   Profile Photo Fallback Handler
-   Displays assets/profile.jpg immediately; never hides the image during
-   transient load/decode states, and retries once with a root-relative path
-   on HTTP(S) if a genuine load error occurs.
-   -------------------------------------------------------------------------- */
-const profilePhoto = document.getElementById('profile-photo');
-const profileFallback = document.getElementById('profile-fallback');
-
-if (profilePhoto && profileFallback) {
-  let retriedRootPath = false;
-
-  const showFallback = () => {
-    profilePhoto.hidden = true;
-    profilePhoto.style.display = 'none';
-    profileFallback.hidden = false;
-  };
-
-  const showPhoto = () => {
-    profilePhoto.hidden = false;
-    profilePhoto.style.display = 'block';
-    profileFallback.hidden = true;
-  };
-
-  profilePhoto.addEventListener('error', () => {
-    if (!retriedRootPath && window.location.protocol !== 'file:') {
-      retriedRootPath = true;
-      profilePhoto.src = '/assets/profile.jpg?v=2';
-      return;
-    }
-    showFallback();
-  });
-
-  profilePhoto.addEventListener('load', () => {
-    if (profilePhoto.naturalWidth > 0) showPhoto();
-  });
-
-  if (profilePhoto.complete && profilePhoto.naturalWidth > 0) {
-    showPhoto();
+  function showToast(message, duration = 3200) {
+    if (!toastEl || !toastMsgEl) return;
+    toastMsgEl.textContent = message;
+    toastEl.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), duration);
   }
-}
+  window.showToast = showToast;
 
-/* --------------------------------------------------------------------------
-   Resume Download Verification
-   Checks if assets/resume.pdf exists before triggering download on HTTP(S).
-   -------------------------------------------------------------------------- */
-const resumeBtn = document.getElementById('download-resume-btn');
-if (resumeBtn) {
-  resumeBtn.addEventListener('click', async (event) => {
-    if (window.location.protocol === 'file:') {
-      return;
-    }
+  const yearEl = document.getElementById('current-year');
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-    event.preventDefault();
+  /* ------------------------------------------------------------------------
+     2. Subtle Web Audio UI Sound Effects (OFF by default)
+     ------------------------------------------------------------------------ */
+  let sfxEnabled = false;
+  let audioCtx = null;
+  const sfxToggle = document.getElementById('sfx-toggle');
+  const sfxIconOff = document.getElementById('sfx-icon-off');
+  const sfxIconOn = document.getElementById('sfx-icon-on');
+
+  function playTick(freq = 640, dur = 0.045, vol = 0.03) {
+    if (!sfxEnabled) return;
     try {
-      const response = await fetch(RESUME_PATH, { method: 'HEAD' });
-      if (response.ok) {
-        const tempLink = document.createElement('a');
-        tempLink.href = RESUME_PATH;
-        tempLink.download = 'Yashwant_Singh_Resume.pdf';
-        document.body.appendChild(tempLink);
-        tempLink.click();
-        tempLink.remove();
-        showToast('Downloading Yashwant_Singh_Resume.pdf');
-      } else {
-        showToast('Resume file not added yet. Place your PDF at assets/resume.pdf.', 4500);
-      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
     } catch {
-      showToast('Resume file not added yet. Place your PDF at assets/resume.pdf.', 4500);
+      /* ignore audio errors */
     }
-  });
-}
-
-/* --------------------------------------------------------------------------
-   Render Real Project Links Only When Configured
-   -------------------------------------------------------------------------- */
-function renderProjectLinks() {
-  Object.entries(PROJECT_LINKS).forEach(([containerId, links]) => {
-    const container = document.getElementById(containerId);
-    if (!container) return;
-
-    if (links.github && links.github.trim()) {
-      const gh = document.createElement('a');
-      gh.href = links.github.trim();
-      gh.target = '_blank';
-      gh.rel = 'noopener noreferrer';
-      gh.className = 'btn btn-secondary btn-nav';
-      gh.textContent = 'View on GitHub';
-      container.appendChild(gh);
-    }
-
-    if (links.demo && links.demo.trim()) {
-      const demo = document.createElement('a');
-      demo.href = links.demo.trim();
-      demo.target = '_blank';
-      demo.rel = 'noopener noreferrer';
-      demo.className = 'btn btn-primary btn-nav';
-      demo.textContent = 'Live Demo';
-      container.appendChild(demo);
-    }
-  });
-}
-renderProjectLinks();
-
-/* --------------------------------------------------------------------------
-   Navbar Scroll State, Scroll Progress & Active Section Highlighting
-   -------------------------------------------------------------------------- */
-const navbar = document.getElementById('navbar');
-const scrollProgress = document.getElementById('scroll-progress');
-const navLinks = Array.from(document.querySelectorAll('.nav-link'));
-const trackedSections = navLinks
-  .map((link) => document.querySelector(link.getAttribute('href')))
-  .filter(Boolean);
-
-function updateScrollUI() {
-  const scrollY = window.scrollY;
-  if (navbar) {
-    navbar.classList.toggle('scrolled', scrollY > 24);
   }
-  if (scrollProgress) {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollY / maxScroll) * 100)) : 0;
-    scrollProgress.style.width = `${pct}%`;
+
+  if (sfxToggle) {
+    sfxToggle.addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      sfxToggle.setAttribute('aria-pressed', String(sfxEnabled));
+      sfxToggle.classList.toggle('is-active', sfxEnabled);
+      if (sfxIconOff) sfxIconOff.style.display = sfxEnabled ? 'none' : 'block';
+      if (sfxIconOn) sfxIconOn.style.display = sfxEnabled ? 'block' : 'none';
+      if (sfxEnabled) {
+        playTick(540, 0.06, 0.04);
+        showToast('UI sound effects enabled');
+      } else {
+        showToast('UI sound effects muted');
+      }
+    });
   }
-}
 
-window.addEventListener('scroll', updateScrollUI, { passive: true });
-updateScrollUI();
+  /* ------------------------------------------------------------------------
+     3. Theme Toggle (Twilight Dark / Daylight Light)
+     ------------------------------------------------------------------------ */
+  const root = document.documentElement;
+  const themeToggle = document.getElementById('theme-toggle');
+  const sunIcon = document.getElementById('theme-icon-sun');
+  const moonIcon = document.getElementById('theme-icon-moon');
+  const themeMeta = document.getElementById('theme-color-meta');
+  let currentMood = 'twilight';
 
-if ('IntersectionObserver' in window && trackedSections.length > 0) {
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const targetHref = `#${entry.target.id}`;
-        navLinks.forEach((link) => {
-          link.classList.toggle('active', link.getAttribute('href') === targetHref);
-        });
-      });
-    },
-    {
-      rootMargin: '-35% 0px -55% 0px',
-      threshold: 0.01,
+  function applyTheme(mood, persist = true) {
+    currentMood = mood === 'daylight' ? 'daylight' : 'twilight';
+    root.setAttribute('data-light-mood', currentMood);
+    if (sunIcon) sunIcon.style.display = currentMood === 'twilight' ? 'block' : 'none';
+    if (moonIcon) moonIcon.style.display = currentMood === 'daylight' ? 'block' : 'none';
+    if (themeMeta) themeMeta.setAttribute('content', currentMood === 'twilight' ? '#05060c' : '#eef1f8');
+    if (persist) {
+      try { window.localStorage.setItem('ys-light-mood', currentMood); } catch { /* ignore */ }
     }
-  );
-  trackedSections.forEach((section) => sectionObserver.observe(section));
-}
+  }
 
-/* --------------------------------------------------------------------------
-   Mobile Navigation Drawer
-   -------------------------------------------------------------------------- */
-const navToggle = document.getElementById('nav-toggle');
-const navMenu = document.getElementById('nav-menu');
-const navBackdrop = document.getElementById('nav-backdrop');
+  try {
+    const saved = window.localStorage.getItem('ys-light-mood');
+    if (saved === 'daylight' || saved === 'twilight') applyTheme(saved, false);
+  } catch {
+    applyTheme('twilight', false);
+  }
 
-function setNavOpen(isOpen) {
-  if (!navToggle || !navMenu || !navBackdrop) return;
-  navToggle.classList.toggle('active', isOpen);
-  navToggle.setAttribute('aria-expanded', String(isOpen));
-  navMenu.classList.toggle('open', isOpen);
-  navBackdrop.classList.toggle('open', isOpen);
-  document.body.classList.toggle('nav-open', isOpen);
-}
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const next = currentMood === 'twilight' ? 'daylight' : 'twilight';
+      applyTheme(next);
+      playTick(next === 'daylight' ? 760 : 480, 0.06, 0.035);
+      showToast(next === 'daylight' ? 'Daylight mode active' : 'Twilight mode active');
+    });
+  }
 
-if (navToggle) {
-  navToggle.addEventListener('click', () => {
-    const isOpen = navMenu?.classList.contains('open');
-    setNavOpen(!isOpen);
-  });
-}
+  /* ------------------------------------------------------------------------
+     4. Profile Photo Fallback & Resume Check
+     ------------------------------------------------------------------------ */
+  const profilePhoto = document.getElementById('profile-photo');
+  const profileFallback = document.getElementById('profile-fallback');
+  if (profilePhoto && profileFallback) {
+    let retried = false;
+    profilePhoto.addEventListener('error', () => {
+      if (!retried && window.location.protocol !== 'file:') {
+        retried = true;
+        profilePhoto.src = '/assets/profile.jpg?v=2';
+        return;
+      }
+      profilePhoto.hidden = true;
+      profileFallback.hidden = false;
+    });
+    profilePhoto.addEventListener('load', () => {
+      if (profilePhoto.naturalWidth > 0) {
+        profilePhoto.hidden = false;
+        profileFallback.hidden = true;
+      }
+    });
+  }
 
-if (navBackdrop) {
-  navBackdrop.addEventListener('click', () => setNavOpen(false));
-}
+  const resumeBtn = document.getElementById('download-resume-btn');
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', async (event) => {
+      if (window.location.protocol === 'file:') return;
+      event.preventDefault();
+      const targetUrl = resumeBtn.dataset.resumeUrl || RESUME_PATH;
+      try {
+        const res = await fetch(targetUrl, { method: 'HEAD' });
+        if (res.ok) {
+          const a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = 'Yashwant_Singh_Resume.pdf';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('Downloading Yashwant_Singh_Resume.pdf');
+        } else {
+          showToast('Resume file not added yet. Place your PDF at assets/resume.pdf.', 4200);
+        }
+      } catch {
+        showToast('Resume file not added yet. Place your PDF at assets/resume.pdf.', 4200);
+      }
+    });
+  }
 
-document.querySelectorAll('.nav-menu a').forEach((link) => {
-  link.addEventListener('click', () => setNavOpen(false));
-});
+  /* ------------------------------------------------------------------------
+     5. Pointer Tilt Tracking (Gyro Sheen & Hero Orb Parallax)
+     ------------------------------------------------------------------------ */
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+  const heroVisual = document.getElementById('hero-visual');
+  const idCardBtn = document.getElementById('id-card-btn');
+  let idFlipped = false;
 
-window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') setNavOpen(false);
-});
+  function updateIdCardTransform() {
+    if (!idCardBtn) return;
+    const ry = (idFlipped ? 180 : 0) + tilt.x * 13;
+    const rx = -tilt.y * 9;
+    idCardBtn.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+  }
 
-window.addEventListener('resize', () => {
-  if (window.innerWidth > 960) setNavOpen(false);
-});
+  if (!prefersReducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    window.addEventListener('pointermove', (e) => {
+      tilt.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      tilt.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+  }
 
-/* --------------------------------------------------------------------------
-   Scroll Reveal Observer
-   -------------------------------------------------------------------------- */
-const revealEls = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window && revealEls.length > 0) {
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
+  if (idCardBtn) {
+    idCardBtn.addEventListener('click', () => {
+      idFlipped = !idFlipped;
+      updateIdCardTransform();
+      playTick(idFlipped ? 720 : 520, 0.055, 0.03);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Scroll Progress, Active Navigation & Mobile Drawer
+     ------------------------------------------------------------------------ */
+  let scrollProgress = 0;
+  const progressBar = document.getElementById('scroll-progress-bar');
+  const navLinks = Array.from(document.querySelectorAll('.nav-pill-link'));
+  const dockItems = Array.from(document.querySelectorAll('.dock-item[data-section]'));
+  const drawerLinks = Array.from(document.querySelectorAll('.mobile-drawer-link'));
+  const trackedIds = ['hero', 'about', 'skills', 'projects', 'cluster', 'ai-arch', 'automation', 'certifications', 'contact'];
+
+  function updateScrollState() {
+    const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    if (progressBar) progressBar.style.width = `${(scrollProgress * 100).toFixed(2)}%`;
+
+    const checkY = window.scrollY + window.innerHeight * 0.38;
+    let activeId = 'hero';
+    for (const id of trackedIds) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= checkY) activeId = id;
+    }
+
+    navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${activeId}`));
+    drawerLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${activeId}`));
+    dockItems.forEach((a) => {
+      const sec = a.dataset.section;
+      const match = sec === activeId || (sec === 'ai-arch' && activeId === 'cluster');
+      a.classList.toggle('active', match);
+    });
+  }
+
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  window.addEventListener('resize', updateScrollState);
+  updateScrollState();
+
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileDrawer = document.getElementById('mobile-drawer');
+  const menuOpenIcon = document.getElementById('menu-icon-open');
+  const menuCloseIcon = document.getElementById('menu-icon-close');
+
+  function setDrawer(open) {
+    if (!mobileDrawer || !mobileMenuBtn) return;
+    mobileDrawer.classList.toggle('open', open);
+    mobileDrawer.setAttribute('aria-hidden', String(!open));
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('nav-open', open);
+    if (menuOpenIcon) menuOpenIcon.style.display = open ? 'none' : 'block';
+    if (menuCloseIcon) menuCloseIcon.style.display = open ? 'block' : 'none';
+  }
+
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', () => {
+      setDrawer(!mobileDrawer?.classList.contains('open'));
+      playTick(600, 0.04, 0.025);
+    });
+  }
+  drawerLinks.forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+
+  /* ------------------------------------------------------------------------
+     7. Scroll Reveal Observer
+     ------------------------------------------------------------------------ */
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && revealEls.length > 0) {
+    const obs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
+        obs.unobserve(entry.target);
       });
-    },
-    {
-      threshold: 0.12,
-      rootMargin: '0px 0px -40px 0px',
-    }
-  );
-  revealEls.forEach((el) => revealObserver.observe(el));
-} else {
-  revealEls.forEach((el) => el.classList.add('is-visible'));
-}
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    revealEls.forEach((el) => obs.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
 
-/* --------------------------------------------------------------------------
-   Interactive SVI Risk Tier Preview (Project 01 Visual)
-   -------------------------------------------------------------------------- */
-const SVI_TIERS = {
-  low: {
-    label: 'Low Risk',
-    width: '24%',
-    color: 'linear-gradient(90deg, #10b981, #34d399)',
-    description:
-      'Baseline stress indicators detected in voice or text patterns; suitable for standard self-service digital support routing.',
-  },
-  moderate: {
-    label: 'Moderate Risk',
-    width: '50%',
-    color: 'linear-gradient(90deg, #f59e0b, #fbbf24)',
-    description:
-      'Elevated distress markers identified across text or speech cues; flagged for guided grievance-support follow-up.',
-  },
-  high: {
-    label: 'High Risk',
-    width: '76%',
-    color: 'linear-gradient(90deg, #fb7185, #f97316)',
-    description:
-      'Stronger stress and trauma-related patterns detected; prioritized for timely human review within support platforms.',
-  },
-  critical: {
-    label: 'Critical Risk',
-    width: '96%',
-    color: 'linear-gradient(90deg, #ef4444, #dc2626)',
-    description:
-      'Severe distress indicators present in the conceptual screening flow; routed for immediate human escalation and assistance.',
-  },
-};
+  /* ------------------------------------------------------------------------
+     8. Ambient 3D Spiral Galaxy Particle Canvas (Zero External Dependencies)
+     ------------------------------------------------------------------------ */
+  (function initGalaxy() {
+    const canvas = document.getElementById('galaxy-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-function initSviPreview() {
-  const tierButtons = document.querySelectorAll('.tier-btn');
-  const sviVisual = document.getElementById('svi-visual');
-  const sviActiveLabel = document.getElementById('svi-active-label');
-  const sviMeterFill = document.getElementById('svi-meter-fill');
-  const sviTierDesc = document.getElementById('svi-tier-desc');
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let stars = [];
+    let dust = [];
 
-  tierButtons.forEach((button) => {
-    if (button.dataset.bound === 'true') return;
-    button.dataset.bound = 'true';
-    button.addEventListener('click', () => {
-      const key = button.getAttribute('data-tier');
-      const info = SVI_TIERS[key];
-      if (!info) return;
+    const PALETTE_DARK = ['#8B7CFF', '#5CE1E6', '#FF8FA3', '#FFFFFF', '#C4D1FF'];
+    const PALETTE_LIGHT = ['#5C54F0', '#0E9EB0', '#C04A64', '#434EE8', '#6B72A8'];
 
-      tierButtons.forEach((btn) => {
-        const isSelected = btn === button;
-        btn.classList.toggle('active', isSelected);
-        btn.setAttribute('aria-selected', String(isSelected));
+    function seedParticles() {
+      const mobile = w < 768;
+      const count = mobile ? 700 : 1400;
+      const arms = 3;
+      stars = Array.from({ length: count }, (_, i) => {
+        const radius = Math.pow(Math.random(), 0.72) * 14.5 + 0.6;
+        const branch = (i % arms) * ((Math.PI * 2) / arms);
+        const spin = radius * 0.42;
+        const spread = (Math.random() - 0.5) * (0.48 + radius * 0.14);
+        const angle = branch + spin + spread;
+        return {
+          x: Math.cos(angle) * radius,
+          y: (Math.random() - 0.5) * (1.25 + radius * 0.08),
+          z: Math.sin(angle) * radius,
+          size: Math.random() * 1.45 + 0.7,
+          colorIdx: i % 5 === 0 ? 3 : i % 3 === 0 ? 1 : i % 7 === 0 ? 2 : 0,
+        };
       });
 
-      if (sviVisual) sviVisual.setAttribute('data-tier', key);
-      if (sviActiveLabel) sviActiveLabel.textContent = info.label;
-      if (sviMeterFill) {
-        sviMeterFill.style.width = info.width;
-        sviMeterFill.style.background = info.color;
-      }
-      if (sviTierDesc) sviTierDesc.textContent = info.description;
-    });
-  });
-}
-window.initSviPreview = initSviPreview;
-initSviPreview();
-
-/* --------------------------------------------------------------------------
-   Copy to Clipboard Buttons (with instant checkmark confirmation)
-   -------------------------------------------------------------------------- */
-const COPY_ICON_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>';
-const CHECK_ICON_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-
-document.querySelectorAll('[data-copy]').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const text = btn.getAttribute('data-copy');
-    if (!text) return;
-
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      copied = true;
-    } catch {
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        copied = document.execCommand('copy');
-      } catch {
-        copied = false;
-      }
-      temp.remove();
+      const dustCount = mobile ? 140 : 280;
+      dust = Array.from({ length: dustCount }, () => ({
+        x: (Math.random() - 0.5) * 32,
+        y: (Math.random() - 0.5) * 24,
+        z: -6 - Math.random() * 18,
+        size: Math.random() * 1.15 + 0.5,
+      }));
     }
 
-    if (copied) {
-      btn.classList.add('copied');
-      btn.innerHTML = CHECK_ICON_SVG;
-      showToast(`Copied: ${text}`);
-      window.setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.innerHTML = COPY_ICON_SVG;
-      }, 1800);
-    } else {
-      showToast('Could not copy automatically.');
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedParticles();
     }
-  });
-});
 
-/* --------------------------------------------------------------------------
-   Ambient Background Sound Controller
-   Starts muted & paused by default. Never autoplays.
-   Replace assets/ambient-theme.mp3 with your own ambient audio file.
-   -------------------------------------------------------------------------- */
-(function initAmbientAudio() {
-  const AUDIO_PLACEHOLDER_PATH = 'assets/ambient-theme.mp3';
-  const audio = document.getElementById('ambient-audio');
-  const control = document.getElementById('sound-control');
-  const toggleBtn = document.getElementById('sound-toggle');
-  const labelEl = document.getElementById('sound-label');
-  const menuBtn = document.getElementById('sound-menu-btn');
-  const panel = document.getElementById('sound-panel');
-  const statePill = document.getElementById('sound-state-pill');
-  const playBtn = document.getElementById('sound-play-btn');
-  const playLabel = document.getElementById('sound-play-label');
-  const muteBtn = document.getElementById('sound-mute-btn');
-  const muteLabel = document.getElementById('sound-mute-label');
-  const volumeSlider = document.getElementById('sound-volume');
-  const volumeValue = document.getElementById('sound-volume-value');
-  const noteEl = document.getElementById('sound-panel-note');
+    resize();
+    window.addEventListener('resize', resize);
 
-  if (!audio || !control || !toggleBtn || !panel) return;
+    let start = performance.now();
+    function render(now) {
+      if (!document.hidden) {
+        // Smooth global tilt & apply parallax
+        tilt.x += (tilt.tx - tilt.x) * 0.055;
+        tilt.y += (tilt.ty - tilt.y) * 0.055;
+        root.style.setProperty('--tilt-x', tilt.x.toFixed(3));
+        root.style.setProperty('--tilt-y', tilt.y.toFixed(3));
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let isPlaying = false;
-  let isMuted = true;
-  let audioMissing = false;
-  let currentVolume = 0.35;
-
-  // Enforce muted & paused default on every load (no autoplay)
-  audio.muted = true;
-  audio.volume = currentVolume;
-  audio.pause();
-
-  if (prefersReduced && noteEl) {
-    noteEl.innerHTML =
-      'Reduced motion detected: visual equalizer paused. Audio stays muted until enabled. Source: <code>' +
-      AUDIO_PLACEHOLDER_PATH +
-      '</code>';
-  }
-
-  function updateUI(customNote) {
-    const activeSound = isPlaying && !isMuted && !audioMissing;
-    control.classList.toggle('is-playing', activeSound);
-    control.classList.toggle('is-missing', audioMissing);
-
-    toggleBtn.setAttribute('aria-pressed', String(activeSound));
-    toggleBtn.setAttribute(
-      'aria-label',
-      audioMissing
-        ? 'Ambient audio placeholder — add assets/ambient-theme.mp3 to enable sound'
-        : activeSound
-        ? 'Mute ambient background sound (currently playing)'
-        : 'Turn on ambient background sound (currently muted)'
-    );
-
-    if (labelEl) {
-      labelEl.textContent = activeSound ? 'Sound On' : 'Sound Off';
-    }
-    if (statePill) {
-      statePill.textContent = audioMissing
-        ? 'No Audio'
-        : activeSound
-        ? 'Playing'
-        : isPlaying && isMuted
-        ? 'Muted'
-        : 'Muted';
-    }
-    if (playBtn) {
-      playBtn.setAttribute('aria-pressed', String(isPlaying && !audioMissing));
-    }
-    if (playLabel) {
-      playLabel.textContent = isPlaying && !audioMissing ? 'Pause' : 'Play';
-    }
-    if (muteBtn) {
-      muteBtn.setAttribute('aria-pressed', String(isMuted));
-    }
-    if (muteLabel) {
-      muteLabel.textContent = isMuted ? 'Unmute' : 'Mute';
-    }
-    if (volumeValue) {
-      volumeValue.textContent = `${Math.round(currentVolume * 100)}%`;
-    }
-    if (noteEl && customNote) {
-      noteEl.innerHTML = customNote;
-    }
-  }
-
-  function setPanelOpen(open) {
-    panel.hidden = !open;
-    if (menuBtn) menuBtn.setAttribute('aria-expanded', String(open));
-  }
-
-  async function tryPlay() {
-    // On HTTP(S), verify placeholder file exists first so the browser doesn't log noisy 404 media errors
-    if (window.location.protocol !== 'file:') {
-      try {
-        const res = await fetch(AUDIO_PLACEHOLDER_PATH, { method: 'HEAD' });
-        if (!res.ok) {
-          audioMissing = true;
-          isPlaying = false;
-          isMuted = true;
-          audio.muted = true;
-          updateUI(
-            `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
-          );
-          setPanelOpen(true);
-          showToast(`No audio file yet. Add ${AUDIO_PLACEHOLDER_PATH} to enable ambient sound.`, 4200);
-          return false;
+        if (heroVisual && !prefersReducedMotion) {
+          heroVisual.style.transform = `translate3d(${(tilt.x * 11).toFixed(1)}px, ${(tilt.y * 8).toFixed(1)}px, 0)`;
         }
-      } catch {
-        audioMissing = true;
-        isPlaying = false;
-        isMuted = true;
-        audio.muted = true;
-        updateUI(
-          `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
-        );
-        setPanelOpen(true);
-        showToast(`No audio file yet. Add ${AUDIO_PLACEHOLDER_PATH} to enable ambient sound.`, 4200);
-        return false;
-      }
-    }
+        updateIdCardTransform();
 
-    audioMissing = false;
-    audio.volume = currentVolume;
-    audio.muted = isMuted;
+        const t = (now - start) * 0.001;
+        const rotY = (prefersReducedMotion ? 0 : t * 0.032) + scrollProgress * 0.9;
+        const rotX = 0.44 + tilt.y * 0.06;
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX);
+        const sinX = Math.sin(rotX);
+        const fov = w < 768 ? 420 : 580;
+        const camZ = w < 768 ? 16 : 13.5;
+        const camY = 1.6 - scrollProgress * 1.4;
+        const cx = w * 0.5;
+        const cy = h * 0.52;
 
-    try {
-      await audio.play();
-      isPlaying = true;
-      updateUI(
-        isMuted
-          ? `Loop loaded &amp; muted. Click Unmute to listen. Source: <code>${AUDIO_PLACEHOLDER_PATH}</code>`
-          : `Playing ambient loop at ${Math.round(currentVolume * 100)}%.`
-      );
-      return true;
-    } catch {
-      audioMissing = true;
-      isPlaying = false;
-      isMuted = true;
-      audio.muted = true;
-      updateUI(
-        `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
-      );
-      showToast(`Unable to play ${AUDIO_PLACEHOLDER_PATH}. Add a valid MP3 file to enable sound.`, 4200);
-      return false;
-    }
-  }
+        ctx.clearRect(0, 0, w, h);
+        const isDark = currentMood === 'twilight';
+        const palette = isDark ? PALETTE_DARK : PALETTE_LIGHT;
 
-  function pauseAudio() {
-    audio.pause();
-    isPlaying = false;
-    updateUI(`Paused. Source: <code>${AUDIO_PLACEHOLDER_PATH}</code>`);
-  }
-
-  toggleBtn.addEventListener('click', async () => {
-    if (isPlaying && !isMuted) {
-      isMuted = true;
-      audio.muted = true;
-      pauseAudio();
-      showToast('Ambient sound muted');
-    } else {
-      isMuted = false;
-      audio.muted = false;
-      const ok = await tryPlay();
-      if (ok) showToast('Ambient sound enabled');
-    }
-  });
-
-  if (menuBtn) {
-    menuBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      setPanelOpen(panel.hidden);
-    });
-  }
-
-  if (playBtn) {
-    playBtn.addEventListener('click', async () => {
-      if (isPlaying && !audioMissing) {
-        pauseAudio();
-      } else {
-        await tryPlay();
-      }
-    });
-  }
-
-  if (muteBtn) {
-    muteBtn.addEventListener('click', async () => {
-      isMuted = !isMuted;
-      audio.muted = isMuted;
-      if (!isMuted && !isPlaying) {
-        await tryPlay();
-      } else {
-        updateUI(
-          isMuted
-            ? `Muted. Source: <code>${AUDIO_PLACEHOLDER_PATH}</code>`
-            : `Playing ambient loop at ${Math.round(currentVolume * 100)}%.`
-        );
-      }
-    });
-  }
-
-  if (volumeSlider) {
-    volumeSlider.addEventListener('input', () => {
-      const val = Number(volumeSlider.value);
-      currentVolume = Math.min(1, Math.max(0, val / 100));
-      audio.volume = currentVolume;
-      if (currentVolume === 0 && !isMuted) {
-        isMuted = true;
-        audio.muted = true;
-      } else if (currentVolume > 0 && isMuted && isPlaying) {
-        isMuted = false;
-        audio.muted = false;
-      }
-      updateUI();
-    });
-  }
-
-  document.addEventListener('click', (event) => {
-    if (!panel.hidden && !control.contains(event.target)) {
-      setPanelOpen(false);
-    }
-  });
-
-  window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) {
-      setPanelOpen(false);
-      menuBtn?.focus();
-    }
-  });
-
-  audio.addEventListener('error', () => {
-    audioMissing = true;
-    isPlaying = false;
-    isMuted = true;
-    audio.muted = true;
-    updateUI(
-      `Placeholder ready: add your audio file at <code>${AUDIO_PLACEHOLDER_PATH}</code> to enable sound.`
-    );
-  });
-
-  updateUI();
-})();
-
-/* --------------------------------------------------------------------------
-   Subtle Cursor Spotlight on Glass Cards & Portrait Tilt Parallax
-   Respects prefers-reduced-motion and touch-only devices.
-   -------------------------------------------------------------------------- */
-(function initInteractiveLighting() {
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (prefersReduced || !finePointer) return;
-
-  let activeCard = null;
-  let rafPending = false;
-  let lastX = 0;
-  let lastY = 0;
-
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      const card = event.target.closest?.('.glass-card');
-      if (!card) return;
-      activeCard = card;
-      lastX = event.clientX;
-      lastY = event.clientY;
-      if (rafPending) return;
-      rafPending = true;
-      window.requestAnimationFrame(() => {
-        if (activeCard) {
-          const rect = activeCard.getBoundingClientRect();
-          activeCard.style.setProperty('--mx', `${Math.round(lastX - rect.left)}px`);
-          activeCard.style.setProperty('--my', `${Math.round(lastY - rect.top)}px`);
+        // Background dust field
+        ctx.fillStyle = isDark ? 'rgba(220, 228, 255, 0.36)' : 'rgba(92, 84, 240, 0.14)';
+        for (let i = 0; i < dust.length; i++) {
+          const d = dust[i];
+          const dr = t * 0.008;
+          const x = d.x * Math.cos(dr) - d.z * Math.sin(dr);
+          const z = d.x * Math.sin(dr) + d.z * Math.cos(dr) + 22;
+          if (z <= 1) continue;
+          const s = fov / z;
+          const px = cx + x * s;
+          const py = cy + d.y * s;
+          if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+          ctx.beginPath();
+          ctx.arc(px, py, d.size, 0, Math.PI * 2);
+          ctx.fill();
         }
-        rafPending = false;
-      });
-    },
-    { passive: true }
-  );
 
-  // Subtle 3D tilt on Hero Portrait Frame
-  const portraitStage = document.getElementById('portrait-stage');
-  const portraitFrame = document.getElementById('portrait-frame');
-  if (portraitStage && portraitFrame) {
-    portraitStage.addEventListener('pointermove', (event) => {
-      const rect = portraitStage.getBoundingClientRect();
-      const px = (event.clientX - rect.left) / rect.width - 0.5;
-      const py = (event.clientY - rect.top) / rect.height - 0.5;
-      const rx = (-py * 7).toFixed(2);
-      const ry = (px * 8).toFixed(2);
-      portraitFrame.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
-    });
-    portraitStage.addEventListener('pointerleave', () => {
-      portraitFrame.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        // Swirling spiral galaxy
+        const baseAlpha = isDark ? 0.68 : 0.28;
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const rx = st.x * cosY - st.z * sinY;
+          const rz1 = st.x * sinY + st.z * cosY;
+          const ry = st.y * cosX - rz1 * sinX;
+          const rz = st.y * sinX + rz1 * cosX;
+
+          const dz = rz + camZ;
+          if (dz <= 0.8) continue;
+          const scale = fov / dz;
+          const sx = cx + (rx + tilt.x * 0.8) * scale;
+          const sy = cy + (ry - camY * 0.3) * scale;
+          if (sx < -8 || sx > w + 8 || sy < -8 || sy > h + 8) continue;
+
+          const depthAlpha = Math.max(0.08, Math.min(1, (22 - dz) / 18)) * baseAlpha;
+          const radius = Math.max(0.6, st.size * (scale / 48));
+          ctx.globalAlpha = depthAlpha;
+          ctx.fillStyle = palette[st.colorIdx];
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      if (!prefersReducedMotion) requestAnimationFrame(render);
+    }
+
+    render(performance.now());
+  })();
+
+  /* ------------------------------------------------------------------------
+     9. Skills 3D Flip Cards & Category Filters
+     ------------------------------------------------------------------------ */
+  function bindFlipCards() {
+    document.querySelectorAll('.flip-card-wrap').forEach((wrap) => {
+      if (wrap.dataset.bound === 'true') return;
+      wrap.dataset.bound = 'true';
+      const inner = wrap.querySelector('.flip-card-inner');
+      const spotlight = wrap.querySelector('.flip-spotlight');
+      if (!inner) return;
+
+      const toggleFlip = () => {
+        inner.classList.toggle('is-flipped');
+        playTick(inner.classList.contains('is-flipped') ? 700 : 500, 0.05, 0.03);
+      };
+
+      inner.addEventListener('click', toggleFlip);
+      inner.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (prefersReducedMotion || !spotlight) return;
+        const rect = wrap.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        spotlight.style.background = `radial-gradient(300px circle at ${px}% ${py}%, rgba(92,225,230,0.22), transparent 60%)`;
+      }, { passive: true });
     });
   }
-})();
+  window.bindFlipCards = bindFlipCards;
+  bindFlipCards();
 
-/* --------------------------------------------------------------------------
-   Contact Form -> Secure Supabase Edge Function Submission
-   Validates inputs, blocks empty/invalid requests & honeypot spam, displays
-   success ONLY after confirmed database insertion, and reports errors cleanly.
-   -------------------------------------------------------------------------- */
-const contactForm = document.getElementById('contact-form');
-const contactSubmitBtn = document.getElementById('contact-submit-btn');
-const contactFeedback = document.getElementById('contact-form-feedback');
+  document.querySelectorAll('#skill-filters [data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('#skill-filters [data-filter]').forEach((b) => {
+        const active = b === btn;
+        b.className = active ? 'btn-ink btn-xs' : 'btn-glass btn-xs';
+        b.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('#skills-flip-grid .flip-card-wrap').forEach((card) => {
+        const show = filter === 'all' || card.dataset.category === filter;
+        card.classList.toggle('is-hidden', !show);
+      });
+      playTick(620, 0.04, 0.025);
+    });
+  });
 
-function setFormFeedback(message, state = 'error') {
-  if (!contactFeedback) return;
-  contactFeedback.textContent = message;
-  contactFeedback.dataset.state = state;
-  contactFeedback.hidden = false;
-}
+  /* ------------------------------------------------------------------------
+     10. Stacked Project Deck (Swipe / Drag / Click)
+     ------------------------------------------------------------------------ */
+  function initProjectDeck() {
+    const stage = document.getElementById('deck-stage');
+    if (!stage) return;
+    const cards = Array.from(stage.querySelectorAll('.deck-card'));
+    const curEl = document.getElementById('deck-current');
+    const totEl = document.getElementById('deck-total');
+    const prevBtn = document.getElementById('deck-prev');
+    const nextBtn = document.getElementById('deck-next');
 
-if (contactForm) {
-  contactForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
+    const total = cards.length;
+    if (total === 0) return;
+    if (totEl) totEl.textContent = `/ ${String(total).padStart(2, '0')}`;
 
-    const db = window.PortfolioDB;
-    const rawPayload = {
-      sender_name: document.getElementById('sender-name')?.value || '',
-      sender_email: document.getElementById('sender-email')?.value || '',
-      subject: document.getElementById('sender-subject')?.value || '',
-      message: document.getElementById('sender-message')?.value || '',
-      website: document.getElementById('sender-website')?.value || '',
+    let activeIdx = 0;
+    let dragStartY = null;
+    let dragOffset = 0;
+
+    function layout() {
+      cards.forEach((card, idx) => {
+        const pos = (idx - activeIdx + total) % total;
+        const depth = Math.min(pos, 3);
+        const isFront = pos === 0;
+        const y = isFront ? dragOffset : depth * -20;
+        const scale = 1 - depth * 0.048;
+        const opacity = depth === 0 ? 1 : Math.max(0.42, 1 - depth * 0.24);
+        const rotX = isFront && dragStartY !== null ? dragOffset * -0.04 : 0;
+
+        card.classList.toggle('is-active', isFront);
+        card.classList.toggle('is-dragging', isFront && dragStartY !== null);
+        card.style.zIndex = String(total - depth);
+        card.style.opacity = String(opacity);
+        card.style.transform = `translate3d(0, ${y}px, 0) scale(${scale}) perspective(900px) rotateX(${rotX}deg)`;
+      });
+      if (curEl) curEl.textContent = String(activeIdx + 1).padStart(2, '0');
+    }
+
+    function next() {
+      activeIdx = (activeIdx + 1) % total;
+      dragOffset = 0;
+      layout();
+      playTick(680, 0.05, 0.03);
+    }
+
+    function prev() {
+      activeIdx = (activeIdx - 1 + total) % total;
+      dragOffset = 0;
+      layout();
+      playTick(520, 0.05, 0.03);
+    }
+
+    if (nextBtn) nextBtn.onclick = next;
+    if (prevBtn) prevBtn.onclick = prev;
+
+    cards.forEach((card, idx) => {
+      card.addEventListener('pointerdown', (e) => {
+        if (idx !== activeIdx || e.target.closest('a, button')) return;
+        dragStartY = e.clientY;
+        card.setPointerCapture(e.pointerId);
+        layout();
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (dragStartY === null || idx !== activeIdx) return;
+        const dy = e.clientY - dragStartY;
+        dragOffset = Math.max(-160, Math.min(120, dy * 0.72));
+        layout();
+      });
+
+      const endDrag = () => {
+        if (dragStartY === null) return;
+        const finalOffset = dragOffset;
+        dragStartY = null;
+        dragOffset = 0;
+        if (finalOffset <= -48) next();
+        else if (finalOffset >= 48) prev();
+        else layout();
+      };
+
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a, button')) return;
+        if (idx !== activeIdx) {
+          activeIdx = idx;
+          layout();
+          playTick(640, 0.045, 0.03);
+        }
+      });
+    });
+
+    layout();
+  }
+  window.initProjectDeck = initProjectDeck;
+  initProjectDeck();
+
+  /* ------------------------------------------------------------------------
+     11. Connected Tech Cluster (Interactive 3D-Projected Node Graph)
+     ------------------------------------------------------------------------ */
+  (function initCluster() {
+    const canvas = document.getElementById('cluster-canvas');
+    const viewport = document.getElementById('cluster-viewport');
+    if (!canvas || !viewport) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const nodes = [
+      { id: 'python', label: 'Python', cat: 'ai', color: '#5ce1e6', x: 0, y: 0, z: 0.4, desc: 'Primary language for data analysis, Scikit-learn modeling, NLP preprocessing, and scripting end-to-end ML pipelines.', links: ['numpy', 'pandas', 'sklearn', 'nlp', 'jupyter', 'colab'] },
+      { id: 'numpy', label: 'NumPy', cat: 'ai', color: '#8b7cff', x: -1.7, y: -0.9, z: 0.8, desc: 'Fast numerical computing, vectorized array transforms, and mathematical foundations for ML models.', links: ['python', 'pandas', 'sklearn'] },
+      { id: 'pandas', label: 'Pandas', cat: 'data', color: '#6fc4a6', x: 1.7, y: -0.8, z: 0.7, desc: 'DataFrame wrangling, cleaning missing values, aggregation, and preparing real-world datasets for BI and ML.', links: ['python', 'numpy', 'matplotlib', 'seaborn', 'powerbi', 'sql'] },
+      { id: 'matplotlib', label: 'Matplotlib', cat: 'data', color: '#a799ff', x: 2.3, y: 0.5, z: -0.4, desc: 'Core Python plotting library for diagnostic curves, distributions, and exploratory visual storytelling.', links: ['pandas', 'seaborn', 'jupyter'] },
+      { id: 'seaborn', label: 'Seaborn', cat: 'data', color: '#5ce1e6', x: 1.5, y: 1.4, z: 0.3, desc: 'Statistical visualization built on Matplotlib for correlation heatmaps, trends, and category comparisons.', links: ['pandas', 'matplotlib', 'powerbi'] },
+      { id: 'sklearn', label: 'Scikit-learn', cat: 'ai', color: '#ff8fa3', x: -1.8, y: 0.9, z: 0.5, desc: 'Supervised and unsupervised ML workflows including preprocessing, training, evaluation, and classification.', links: ['python', 'numpy', 'nlp', 'colab'] },
+      { id: 'nlp', label: 'NLP / Speech', cat: 'ai', color: '#ff8fa3', x: -0.8, y: 1.6, z: -0.6, desc: 'Text & speech distress pattern concepts behind the AI-Based Real-Time Stress & Trauma Assessment (SVI).', links: ['python', 'sklearn', 'colab'] },
+      { id: 'sql', label: 'SQL', cat: 'data', color: '#5ce1e6', x: 0.4, y: -1.6, z: -0.5, desc: 'Relational querying, joins, aggregations, and schema design across analytical workloads.', links: ['mysql', 'pandas', 'powerbi'] },
+      { id: 'mysql', label: 'MySQL', cat: 'data', color: '#8b7cff', x: -0.9, y: -1.7, z: -0.9, desc: 'Structured relational database management for storing normalized application and analytics tables.', links: ['sql', 'mongodb'] },
+      { id: 'mongodb', label: 'MongoDB', cat: 'data', color: '#6fc4a6', x: -2.2, y: -0.3, z: -1.0, desc: 'NoSQL document database used for flexible storage, collection queries, and hands-on data handling.', links: ['mysql', 'gcp', 'python'] },
+      { id: 'powerbi', label: 'Power BI', cat: 'data', color: '#ffd7a8', x: 2.4, y: -0.1, z: 1.0, desc: 'Interactive business intelligence dashboards and visual reports turning cleaned datasets into decisions.', links: ['pandas', 'sql', 'seaborn'] },
+      { id: 'gcp', label: 'Google Cloud', cat: 'cloud', color: '#5ce1e6', x: -0.2, y: -0.9, z: 1.7, desc: 'Hands-on cloud labs and services completed through Google Cloud Arcade & Facilitator Program (2026).', links: ['github', 'mongodb', 'colab'] },
+      { id: 'github', label: 'GitHub', cat: 'cloud', color: '#cdd2ea', x: -0.5, y: 0.4, z: -1.8, desc: 'Version control, repository management, and project collaboration workflow.', links: ['python', 'jupyter', 'gcp'] },
+      { id: 'jupyter', label: 'Jupyter / Colab', cat: 'cloud', color: '#a799ff', x: 0.9, y: 1.1, z: 1.5, desc: 'Interactive notebooks for iterative experimentation, visualization, and reproducible ML workflows.', links: ['python', 'matplotlib', 'sklearn', 'gcp', 'github'] },
+    ];
+
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    let selectedId = 'python';
+    let filterCat = 'all';
+    let rotY = 0.35;
+    let rotX = -0.18;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let dragDist = 0;
+    let projected = [];
+    let w = 640;
+    let h = 400;
+
+    const catLabel = document.getElementById('cluster-cat-label');
+    const titleEl = document.getElementById('cluster-node-title');
+    const descEl = document.getElementById('cluster-node-desc');
+    const linksEl = document.getElementById('cluster-links-list');
+    const quickEl = document.getElementById('cluster-quick-list');
+
+    function updateInspector() {
+      const node = nodeMap.get(selectedId) || nodes[0];
+      if (catLabel) {
+        catLabel.textContent = node.cat === 'ai' ? 'AI & Machine Learning' : node.cat === 'data' ? 'Data, DB & BI' : 'Cloud & Dev Tools';
+      }
+      if (titleEl) titleEl.textContent = node.label;
+      if (descEl) descEl.textContent = node.desc;
+      if (linksEl) {
+        linksEl.innerHTML = '';
+        node.links.forEach((lid) => {
+          const target = nodeMap.get(lid);
+          if (!target) return;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-neutral btn-xs';
+          b.style.borderRadius = '9999px';
+          b.style.fontFamily = "'JetBrains Mono', monospace";
+          b.textContent = target.label;
+          b.addEventListener('click', () => {
+            selectedId = target.id;
+            updateInspector();
+            playTick(660, 0.04, 0.025);
+          });
+          linksEl.appendChild(b);
+        });
+      }
+      if (quickEl) {
+        quickEl.innerHTML = '';
+        ['python', 'sklearn', 'powerbi', 'mongodb', 'gcp', 'sql'].forEach((qid) => {
+          const n = nodeMap.get(qid);
+          if (!n) return;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = qid === selectedId ? 'btn-ink btn-xs' : 'chip-neutral btn-xs';
+          b.style.borderRadius = '9999px';
+          b.style.fontFamily = "'JetBrains Mono', monospace";
+          b.textContent = n.label;
+          b.addEventListener('click', () => {
+            selectedId = qid;
+            updateInspector();
+            playTick(620, 0.04, 0.025);
+          });
+          quickEl.appendChild(b);
+        });
+      }
+    }
+
+    document.querySelectorAll('#cluster-filters [data-cluster]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterCat = btn.dataset.cluster;
+        document.querySelectorAll('#cluster-filters [data-cluster]').forEach((b) => {
+          b.className = b === btn ? 'btn-ink btn-xs' : 'btn-glass btn-xs';
+        });
+        playTick(600, 0.04, 0.025);
+      });
+    });
+
+    function resize() {
+      const rect = viewport.getBoundingClientRect();
+      w = Math.max(rect.width, 300);
+      h = Math.max(rect.height, 300);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    viewport.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      dragDist = 0;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      dragDist += Math.abs(dx) + Math.abs(dy);
+      rotY += dx * 0.008;
+      rotX = Math.max(-0.9, Math.min(0.9, rotX + dy * 0.006));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (dragDist < 8) {
+        const rect = viewport.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let hit = null;
+        let bestD = 36;
+        projected.forEach((p) => {
+          const d = Math.hypot(p.sx - mx, p.sy - my);
+          if (d < bestD) { bestD = d; hit = p.node; }
+        });
+        if (hit) {
+          selectedId = hit.id;
+          updateInspector();
+          playTick(720, 0.05, 0.03);
+        }
+      }
+    });
+
+    function draw() {
+      if (!dragging && !prefersReducedMotion) rotY += 0.0032;
+      ctx.clearRect(0, 0, w, h);
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+      const fov = Math.min(w, h) * 0.92;
+      const selected = nodeMap.get(selectedId) || nodes[0];
+      const activeSet = new Set([selected.id, ...selected.links]);
+
+      projected = nodes.map((node) => {
+        const x1 = node.x * cosY - node.z * sinY;
+        const z1 = node.x * sinY + node.z * cosY;
+        const y2 = node.y * cosX - z1 * sinX;
+        const z2 = node.y * sinX + z1 * cosX;
+        const dist = z2 + 6.4;
+        const s = fov / dist;
+        return {
+          node,
+          sx: w * 0.5 + x1 * s * 0.88,
+          sy: h * 0.5 + y2 * s * 0.88,
+          z: z2,
+          scale: s / 85,
+        };
+      });
+
+      const pMap = new Map(projected.map((p) => [p.node.id, p]));
+      const isDark = currentMood === 'twilight';
+
+      // Draw edges
+      nodes.forEach((n) => {
+        const p1 = pMap.get(n.id);
+        n.links.forEach((lid) => {
+          if (n.id > lid) return;
+          const p2 = pMap.get(lid);
+          if (!p1 || !p2) return;
+          const highlighted = (n.id === selectedId || lid === selectedId);
+          ctx.beginPath();
+          ctx.moveTo(p1.sx, p1.sy);
+          ctx.lineTo(p2.sx, p2.sy);
+          ctx.strokeStyle = highlighted
+            ? '#5ce1e6'
+            : isDark ? 'rgba(180,194,255,0.14)' : 'rgba(78,88,160,0.18)';
+          ctx.lineWidth = highlighted ? 2 : 1;
+          ctx.stroke();
+        });
+      });
+
+      // Draw nodes sorted back-to-front
+      const sorted = [...projected].sort((a, b) => b.z - a.z);
+      sorted.forEach((p) => {
+        const { node, sx, sy, scale } = p;
+        const isSel = node.id === selectedId;
+        const isLit = activeSet.has(node.id);
+        const catMatch = filterCat === 'all' || node.cat === filterCat;
+        const alpha = !catMatch ? 0.2 : isLit ? 1 : 0.42;
+
+        ctx.globalAlpha = alpha;
+
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 22 * scale, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(92,225,230,0.22)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, (isSel ? 9 : 6.5) * scale, 0, Math.PI * 2);
+        ctx.fillStyle = node.color;
+        ctx.fill();
+
+        const label = node.label;
+        ctx.font = `600 ${Math.round(11 * Math.max(0.86, Math.min(1.12, scale)))}px "Space Grotesk", sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 16;
+        const ph = 22;
+        const lx = sx - pw / 2;
+        const ly = sy + 12 * scale;
+
+        ctx.fillStyle = isDark ? 'rgba(7, 10, 20, 0.82)' : 'rgba(255, 255, 255, 0.9)';
+        ctx.strokeStyle = isSel ? '#5ce1e6' : isDark ? 'rgba(255,255,255,0.14)' : 'rgba(78,88,160,0.22)';
+        ctx.lineWidth = isSel ? 1.5 : 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(lx, ly, pw, ph, 11);
+        else ctx.rect(lx, ly, pw, ph);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#f6f7ff' : '#0f1224';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, sx, ly + ph / 2);
+      });
+
+      ctx.globalAlpha = 1;
+      if (!prefersReducedMotion) requestAnimationFrame(draw);
+    }
+
+    updateInspector();
+    draw();
+  })();
+
+  /* ------------------------------------------------------------------------
+     12. Live AI & ML 3D Architecture Visualizer + SVI Risk Tier Preview
+     ------------------------------------------------------------------------ */
+  (function initArch() {
+    const canvas = document.getElementById('arch-canvas');
+    const strip = document.getElementById('arch-layers-strip');
+    const badgeEl = document.getElementById('arch-stage-badge');
+    const titleEl = document.getElementById('arch-stage-title');
+    const descEl = document.getElementById('arch-stage-desc');
+    const sviBox = document.getElementById('svi-preview-box');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const MODELS = {
+      svi: {
+        layers: [
+          { name: 'Input', color: '#5ce1e6', desc: 'Ingests voice recordings and text inputs from digital grievance-support channels.' },
+          { name: 'Preprocess', color: '#8b7cff', desc: 'Cleans text tokens and prepares normalized acoustic/speech cue segments.' },
+          { name: 'NLP + Speech', color: '#a799ff', desc: 'Applies NLP and speech-analysis techniques to surface emotional distress indicators.' },
+          { name: 'SVI Score', color: '#ff8fa3', desc: 'Combines extracted cues into a conceptualized Stress Vulnerability Index (SVI).' },
+          { name: 'Risk Tier', color: '#6fc4a6', desc: 'Categorizes screening output into Low, Moderate, High, or Critical support tiers.' },
+        ],
+      },
+      ml: {
+        layers: [
+          { name: 'Dataset', color: '#5ce1e6', desc: 'Raw tabular or text records collected from CSV, SQL, or MongoDB sources.' },
+          { name: 'Cleaning', color: '#6fc4a6', desc: 'Pandas/NumPy missing-value handling, encoding, and exploratory checks.' },
+          { name: 'Features', color: '#8b7cff', desc: 'Scaling, selection, and train/test splitting to prevent data leakage.' },
+          { name: 'Scikit-learn', color: '#ff8fa3', desc: 'Model training, cross-validation, and hyperparameter tuning.' },
+          { name: 'Evaluation', color: '#ffd7a8', desc: 'Metric comparison and visual error diagnostics with Matplotlib & Seaborn.' },
+        ],
+      },
+      bi: {
+        layers: [
+          { name: 'Sources', color: '#5ce1e6', desc: 'Real-world CSV datasets, MySQL relational tables, and MongoDB collections.' },
+          { name: 'Extract', color: '#8b7cff', desc: 'Structured queries pull relevant records into the transformation layer.' },
+          { name: 'Transform', color: '#6fc4a6', desc: 'Deduplication, type normalization, and metric calculations.' },
+          { name: 'Model', color: '#a799ff', desc: 'KPI definitions, relationships, and time-intelligence measures.' },
+          { name: 'Power BI', color: '#ffd7a8', desc: 'Interactive visual dashboards supporting data-driven decision-making.' },
+        ],
+      },
     };
 
-    if (db) {
-      const validation = db.validateContactInput(rawPayload);
-      if (!validation.valid) {
-        setFormFeedback(validation.error, 'error');
-        showToast(validation.error);
-        return;
-      }
-      if (!db.isConfigured()) {
-        const msg =
-          'Database is not connected yet. Add your Supabase URL and anon key to .env (see DATABASE_SETUP.md) to enable direct submissions.';
-        setFormFeedback(msg, 'error');
-        showToast('Supabase credentials not configured yet.');
-        return;
-      }
-    }
+    let activeModel = 'svi';
+    let activeLayer = 2;
+    let w = 720;
+    let h = 340;
+    let start = performance.now();
 
-    const originalLabel = contactSubmitBtn?.querySelector('span')?.textContent || 'Send Message';
-    if (contactSubmitBtn) {
-      contactSubmitBtn.disabled = true;
-      const labelSpan = contactSubmitBtn.querySelector('span');
-      if (labelSpan) labelSpan.textContent = 'Sending...';
-    }
-    if (contactFeedback) contactFeedback.hidden = true;
+    function syncUI() {
+      const m = MODELS[activeModel];
+      const l = m.layers[activeLayer] || m.layers[0];
+      if (badgeEl) badgeEl.textContent = `Stage 0${activeLayer + 1} / 0${m.layers.length}`;
+      if (titleEl) titleEl.textContent = l.name;
+      if (descEl) descEl.textContent = l.desc;
+      if (sviBox) sviBox.style.display = activeModel === 'svi' ? 'block' : 'none';
 
-    try {
-      const result = await db.submitContactMessage(rawPayload);
-      contactForm.reset();
-      const successMsg =
-        result?.message || 'Message received and saved securely! Thank you for reaching out.';
-      setFormFeedback(successMsg, 'success');
-      showToast('Message saved successfully!');
-    } catch (error) {
-      const errMsg =
-        error?.message || 'Unable to send your message right now. Please try again later.';
-      setFormFeedback(errMsg, 'error');
-      showToast(errMsg, 4500);
-    } finally {
-      if (contactSubmitBtn) {
-        contactSubmitBtn.disabled = false;
-        const labelSpan = contactSubmitBtn.querySelector('span');
-        if (labelSpan) labelSpan.textContent = originalLabel;
+      if (strip) {
+        strip.innerHTML = '';
+        m.layers.forEach((layer, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = idx === activeLayer ? 'btn-ink btn-xs' : 'chip-neutral btn-xs';
+          btn.style.borderRadius = '9999px';
+          btn.style.fontFamily = "'JetBrains Mono', monospace";
+          btn.textContent = `${idx + 1}. ${layer.name}`;
+          btn.addEventListener('click', () => {
+            activeLayer = idx;
+            syncUI();
+            playTick(540 + idx * 55, 0.045, 0.025);
+          });
+          strip.appendChild(btn);
+        });
       }
     }
-  });
-}
 
-/* --------------------------------------------------------------------------
-   Subtle Interactive Neural Constellation Canvas Background
-   -------------------------------------------------------------------------- */
-(function initNeuralCanvas() {
-  const canvas = document.getElementById('neural-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+    document.querySelectorAll('#arch-tabs [data-arch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeModel = btn.dataset.arch;
+        activeLayer = activeModel === 'svi' ? 2 : 1;
+        document.querySelectorAll('#arch-tabs [data-arch]').forEach((b) => {
+          b.className = b === btn ? 'btn-ink btn-xs' : 'btn-glass btn-xs';
+        });
+        syncUI();
+        playTick(620, 0.05, 0.03);
+      });
+    });
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let width = 0;
-  let height = 0;
-  let nodes = [];
-  let pointer = { x: -9999, y: -9999 };
-  let animId = null;
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      w = Math.max(rect.width, 300);
+      h = Math.max(rect.height, 260);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
 
-  const COLOR_PURPLE = '139, 92, 246';
-  const COLOR_BLUE = '56, 189, 248';
+    function drawSlab(cx, cy, sw, sh, depth, color, active, label, idx) {
+      const lift = active ? -8 : 0;
+      const y = cy + lift;
 
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const targetCount = Math.min(68, Math.max(24, Math.floor((width * height) / 24000)));
-    nodes = Array.from({ length: targetCount }, (_, i) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.28,
-      vy: (Math.random() - 0.5) * 0.28,
-      r: Math.random() * 1.7 + 1.1,
-      rgb: i % 2 === 0 ? COLOR_PURPLE : COLOR_BLUE,
-    }));
-  }
-
-  function drawFrame() {
-    ctx.clearRect(0, 0, width, height);
-    const linkDist = 148;
-
-    for (let i = 0; i < nodes.length; i++) {
-      const a = nodes[i];
-      if (!prefersReduced) {
-        a.x += a.vx;
-        a.y += a.vy;
-        if (a.x < 0 || a.x > width) a.vx *= -1;
-        if (a.y < 0 || a.y > height) a.vy *= -1;
+      ctx.save();
+      if (active) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 28;
       }
 
-      // Draw connections
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j];
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < linkDist) {
-          const alpha = (1 - dist / linkDist) * 0.16;
-          ctx.strokeStyle = `rgba(${a.rgb}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 1;
+      // 3D Isometric extruded face
+      ctx.fillStyle = color + (active ? '44' : '22');
+      ctx.strokeStyle = color + (active ? 'ee' : '88');
+      ctx.lineWidth = active ? 2 : 1.25;
+
+      // Side edge
+      ctx.beginPath();
+      ctx.moveTo(cx - sw / 2, y - sh / 2);
+      ctx.lineTo(cx - sw / 2 + depth, y - sh / 2 - depth * 0.7);
+      ctx.lineTo(cx + sw / 2 + depth, y - sh / 2 - depth * 0.7);
+      ctx.lineTo(cx + sw / 2 + depth, y + sh / 2 - depth * 0.7);
+      ctx.lineTo(cx + sw / 2, y + sh / 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Front glass face
+      ctx.fillStyle = currentMood === 'twilight' ? 'rgba(12, 16, 32, 0.78)' : 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - sw / 2, y - sh / 2, sw, sh, 12);
+      else ctx.rect(cx - sw / 2, y - sh / 2, sw, sh);
+      ctx.fill();
+      ctx.stroke();
+
+      // Internal neural nodes graphic
+      for (let r = -1; r <= 1; r++) {
+        const ny = y + r * (sh * 0.24);
+        ctx.beginPath();
+        ctx.arc(cx, ny, active ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.font = '700 11px "Space Grotesk", sans-serif';
+      ctx.fillStyle = currentMood === 'twilight' ? '#f6f7ff' : '#0f1224';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, y + sh / 2 + 22);
+      ctx.font = '600 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = color;
+      ctx.fillText(`0${idx + 1}`, cx, y - sh / 2 - 14);
+      ctx.restore();
+    }
+
+    function render(now) {
+      const t = (now - start) * 0.001;
+      ctx.clearRect(0, 0, w, h);
+      const layers = MODELS[activeModel].layers;
+      const count = layers.length;
+      const padX = Math.max(54, w * 0.1);
+      const span = w - padX * 2;
+      const step = span / (count - 1);
+      const cy = h * 0.5 + Math.sin(t * 1.1) * 4;
+      const sw = Math.min(72, Math.max(44, step * 0.52));
+      const sh = Math.min(138, h * 0.42);
+      const isDark = currentMood === 'twilight';
+
+      // Draw connections + animated signal pulses
+      for (let i = 0; i < count - 1; i++) {
+        const x1 = padX + i * step + sw / 2;
+        const x2 = padX + (i + 1) * step - sw / 2;
+        for (let r = -1; r <= 1; r++) {
+          const y1 = cy + r * (sh * 0.24) + (i === activeLayer ? -8 : 0);
+          const y2 = cy + r * (sh * 0.24) + (i + 1 === activeLayer ? -8 : 0);
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = isDark ? 'rgba(180,194,255,0.2)' : 'rgba(78,88,160,0.24)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
+
+          if (!prefersReducedMotion) {
+            const p = (t * 0.55 + i * 0.22 + (r + 1) * 0.17) % 1;
+            const px = x1 + (x2 - x1) * p;
+            const py = y1 + (y2 - y1) * p;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = layers[i].color;
+            ctx.fill();
+          }
         }
       }
 
-      // Subtle pointer glow line
-      const pdx = a.x - pointer.x;
-      const pdy = a.y - pointer.y;
-      const pdist = Math.hypot(pdx, pdy);
-      if (pdist < 170) {
-        const palpha = (1 - pdist / 170) * 0.28;
-        ctx.strokeStyle = `rgba(${COLOR_BLUE}, ${palpha.toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(pointer.x, pointer.y);
-        ctx.stroke();
+      layers.forEach((layer, idx) => {
+        const cx = padX + idx * step;
+        drawSlab(cx, cy, sw, sh, 12, layer.color, idx === activeLayer, layer.name, idx);
+      });
+
+      if (!prefersReducedMotion) requestAnimationFrame(render);
+    }
+
+    syncUI();
+    render(performance.now());
+
+    // SVI Risk Tier Buttons
+    const SVI_TIERS = {
+      low: { label: 'Low Risk', width: '24%', bg: 'linear-gradient(90deg, #6fc4a6, #5ce1e6)', desc: 'Baseline stress indicators detected in voice or text patterns; suitable for standard self-service digital support routing.' },
+      moderate: { label: 'Moderate Risk', width: '50%', bg: 'linear-gradient(90deg, #f59e0b, #ffd7a8)', desc: 'Elevated distress markers identified across text or speech cues; flagged for guided grievance-support follow-up.' },
+      high: { label: 'High Risk', width: '76%', bg: 'linear-gradient(90deg, #fb7185, #f97316)', desc: 'Stronger stress and trauma-related patterns detected; prioritized for timely human review within support platforms.' },
+      critical: { label: 'Critical Risk', width: '96%', bg: 'linear-gradient(90deg, #ef4444, #ff8fa3)', desc: 'Severe distress indicators present in the conceptual screening flow; routed for immediate human escalation and assistance.' },
+    };
+
+    document.querySelectorAll('.tier-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const info = SVI_TIERS[btn.dataset.tier];
+        if (!info) return;
+        document.querySelectorAll('.tier-btn').forEach((b) => {
+          b.className = b === btn ? 'btn-ink btn-xs tier-btn' : 'btn-glass btn-xs tier-btn';
+        });
+        const lbl = document.getElementById('svi-active-label');
+        const bar = document.getElementById('svi-meter-fill');
+        const dsc = document.getElementById('svi-tier-desc');
+        if (lbl) lbl.textContent = info.label;
+        if (bar) { bar.style.width = info.width; bar.style.background = info.bg; }
+        if (dsc) dsc.textContent = info.desc;
+        playTick(680, 0.04, 0.025);
+      });
+    });
+  })();
+
+  /* ------------------------------------------------------------------------
+     13. n8n-Style Visual Data Pipelines
+     ------------------------------------------------------------------------ */
+  (function initPipelines() {
+    const row = document.getElementById('flow-nodes-row');
+    const jsonLabel = document.getElementById('flow-json-label');
+    const jsonMs = document.getElementById('flow-json-ms');
+    const jsonPre = document.getElementById('flow-json-pre');
+    const timerBadge = document.getElementById('flow-timer-badge');
+    const statusDot = document.getElementById('flow-status-dot');
+    const statusText = document.getElementById('flow-status-text');
+    const runBtn = document.getElementById('flow-run-btn');
+    const resetBtn = document.getElementById('flow-reset-btn');
+    if (!row) return;
+
+    const FLOWS = [
+      {
+        name: 'SVI Assessment',
+        nodes: [
+          { title: 'Audio / Text In', sub: 'Grievance input', kind: 'Trigger', color: '#5ce1e6', ms: 42, json: { source: 'voice_text_stream', format: 'wav+utf8', status: 'received' } },
+          { title: 'Preprocess', sub: 'Token & noise clean', kind: 'Transform', color: '#8b7cff', ms: 68, json: { tokens: 128, cleaned: true, language: 'en' } },
+          { title: 'NLP & Speech', sub: 'Distress indicators', kind: 'Model', color: '#a799ff', ms: 145, json: { cues_detected: ['elevated_stress_markers'], note: 'screening concept only' } },
+          { title: 'SVI Index', sub: 'Risk tier mapping', kind: 'Score', color: '#6fc4a6', ms: 39, json: { tiers: ['Low', 'Moderate', 'High', 'Critical'], output: 'conceptual_routing' } },
+        ],
+      },
+      {
+        name: 'Power BI ETL',
+        nodes: [
+          { title: 'Raw Dataset', sub: 'CSV / SQL source', kind: 'Extract', color: '#5ce1e6', ms: 54, json: { source: 'real_world_dataset', schema: 'tabular', rows: 'ingested' } },
+          { title: 'Data Cleaning', sub: 'Nulls & types', kind: 'Transform', color: '#6fc4a6', ms: 82, json: { nulls_handled: true, duplicates_removed: true } },
+          { title: 'Measures & KPIs', sub: 'Data modeling', kind: 'Model', color: '#8b7cff', ms: 61, json: { engine: 'Power BI Model', metrics: 'ready' } },
+          { title: 'Dashboard', sub: 'Interactive report', kind: 'Output', color: '#ffd7a8', ms: 47, json: { visuals: ['bars', 'trends', 'filters'], decision_ready: true } },
+        ],
+      },
+      {
+        name: 'MongoDB Query',
+        nodes: [
+          { title: 'Client Request', sub: 'Collection task', kind: 'Trigger', color: '#5ce1e6', ms: 26, json: { db: 'mongodb_atlas', model: 'NoSQL document' } },
+          { title: 'Schema Match', sub: 'Document validation', kind: 'Validate', color: '#8b7cff', ms: 38, json: { valid: true, collection: 'records' } },
+          { title: 'CRUD / Query', sub: 'Collection ops', kind: 'Database', color: '#6fc4a6', ms: 52, json: { operations: ['insert', 'find', 'update', 'aggregate'] } },
+          { title: 'Structured Out', sub: 'Clean JSON result', kind: 'Response', color: '#ff8fa3', ms: 24, json: { ok: true, format: 'JSON' } },
+        ],
+      },
+    ];
+
+    let activeFlow = 0;
+    let selectedNode = 0;
+    let runningNode = -1;
+    let doneUpTo = -1;
+    let isRunning = false;
+    let timers = [];
+
+    function clearTimers() {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers = [];
+    }
+
+    function renderFlow() {
+      const flow = FLOWS[activeFlow];
+      row.innerHTML = '';
+      flow.nodes.forEach((n, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flow-node' + (selectedNode === idx ? ' is-selected' : '') + (runningNode === idx ? ' is-running' : '') + (doneUpTo >= idx ? ' is-done' : '');
+        btn.style.setProperty('--node-color', n.color);
+        btn.innerHTML = `
+          <div class="flow-node-stripe"></div>
+          <div class="flow-node-body">
+            <div class="flow-node-meta">
+              <span>${n.kind}</span>
+              <span>${doneUpTo >= idx ? `${n.ms}ms` : `0${idx + 1}`}</span>
+            </div>
+            <div class="flow-node-title">${n.title}</div>
+            <div class="flow-node-sub">${n.sub}</div>
+          </div>`;
+        btn.addEventListener('click', () => {
+          selectedNode = idx;
+          renderFlow();
+          playTick(620, 0.04, 0.025);
+        });
+        row.appendChild(btn);
+
+        if (idx < flow.nodes.length - 1) {
+          const conn = document.createElement('div');
+          conn.className = 'flow-connector' + (doneUpTo >= idx || runningNode === idx + 1 ? ' is-lit' : '');
+          row.appendChild(conn);
+        }
+      });
+
+      const inspected = flow.nodes[selectedNode] || flow.nodes[0];
+      if (jsonLabel) jsonLabel.textContent = `${inspected.title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.json`;
+      if (jsonMs) jsonMs.textContent = `${inspected.ms} ms`;
+      if (jsonPre) jsonPre.textContent = JSON.stringify(inspected.json, null, 2);
+
+      const elapsed = flow.nodes.reduce((sum, n, i) => (doneUpTo >= i ? sum + n.ms : sum), 0);
+      if (timerBadge) {
+        timerBadge.hidden = doneUpTo < 0;
+        timerBadge.textContent = `${elapsed}ms`;
+      }
+      if (statusDot) {
+        statusDot.className = 'flow-dot' + (isRunning ? ' is-running' : doneUpTo === flow.nodes.length - 1 ? ' is-done' : '');
+      }
+      if (statusText) {
+        statusText.textContent = isRunning ? 'Pipeline Active' : doneUpTo === flow.nodes.length - 1 ? 'All Nodes Succeeded' : 'Ready to simulate';
+      }
+      if (runBtn) {
+        runBtn.disabled = isRunning;
+        const lbl = runBtn.querySelector('span');
+        if (lbl) lbl.textContent = isRunning ? 'Executing...' : 'Execute Workflow';
+      }
+    }
+
+    document.querySelectorAll('#flow-tabs [data-flow]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearTimers();
+        isRunning = false;
+        runningNode = -1;
+        doneUpTo = -1;
+        selectedNode = 0;
+        activeFlow = Number(btn.dataset.flow) || 0;
+        document.querySelectorAll('#flow-tabs [data-flow]').forEach((b) => {
+          b.className = b === btn ? 'btn-ink btn-xs' : 'btn-glass btn-xs';
+        });
+        renderFlow();
+        playTick(600, 0.04, 0.025);
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        clearTimers();
+        isRunning = false;
+        runningNode = -1;
+        doneUpTo = -1;
+        selectedNode = 0;
+        renderFlow();
+        playTick(480, 0.04, 0.025);
+      });
+    }
+
+    if (runBtn) {
+      runBtn.addEventListener('click', () => {
+        if (isRunning) return;
+        clearTimers();
+        isRunning = true;
+        doneUpTo = -1;
+        runningNode = 0;
+        selectedNode = 0;
+        renderFlow();
+        playTick(540, 0.05, 0.03);
+
+        const flow = FLOWS[activeFlow];
+        flow.nodes.forEach((_, idx) => {
+          const tStart = idx * 620;
+          const tEnd = tStart + 450;
+          timers.push(window.setTimeout(() => {
+            runningNode = idx;
+            selectedNode = idx;
+            renderFlow();
+            playTick(580 + idx * 70, 0.04, 0.025);
+          }, tStart));
+          timers.push(window.setTimeout(() => {
+            doneUpTo = idx;
+            if (idx === flow.nodes.length - 1) {
+              runningNode = -1;
+              isRunning = false;
+            }
+            renderFlow();
+          }, tEnd));
+        });
+      });
+    }
+
+    renderFlow();
+  })();
+
+  /* ------------------------------------------------------------------------
+     14. Copy-to-Clipboard Buttons
+     ------------------------------------------------------------------------ */
+  const COPY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>';
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.getAttribute('data-copy');
+      if (!value) return;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(value);
+        copied = true;
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { copied = document.execCommand('copy'); } catch { copied = false; }
+        ta.remove();
+      }
+      if (copied) {
+        btn.classList.add('copied');
+        btn.innerHTML = CHECK_SVG;
+        playTick(760, 0.05, 0.03);
+        showToast(`Copied: ${value}`);
+        window.setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = COPY_SVG;
+        }, 1800);
+      } else {
+        showToast('Could not copy automatically.');
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     15. Contact Form -> Secure Supabase Submission
+     ------------------------------------------------------------------------ */
+  const contactForm = document.getElementById('contact-form');
+  const contactSubmitBtn = document.getElementById('contact-submit-btn');
+  const contactFeedback = document.getElementById('contact-form-feedback');
+
+  function setFeedback(msg, state = 'error') {
+    if (!contactFeedback) return;
+    contactFeedback.textContent = msg;
+    contactFeedback.dataset.state = state;
+    contactFeedback.hidden = false;
+  }
+
+  if (contactForm) {
+    contactForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const db = window.PortfolioDB;
+      const payload = {
+        sender_name: document.getElementById('sender-name')?.value || '',
+        sender_email: document.getElementById('sender-email')?.value || '',
+        subject: document.getElementById('sender-subject')?.value || '',
+        message: document.getElementById('sender-message')?.value || '',
+        website: document.getElementById('sender-website')?.value || '',
+      };
+
+      if (db) {
+        const check = db.validateContactInput(payload);
+        if (!check.valid) {
+          setFeedback(check.error, 'error');
+          showToast(check.error);
+          return;
+        }
+        if (!db.isConfigured()) {
+          const msg = 'Database is not connected yet. Add your Supabase URL and anon key to .env (see DATABASE_SETUP.md) to enable direct submissions.';
+          setFeedback(msg, 'error');
+          showToast('Supabase credentials not configured yet.');
+          return;
+        }
       }
 
-      // Draw node
-      ctx.fillStyle = `rgba(${a.rgb}, 0.52)`;
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+      const span = contactSubmitBtn?.querySelector('span');
+      const original = span?.textContent || 'Send Message';
+      if (contactSubmitBtn) contactSubmitBtn.disabled = true;
+      if (span) span.textContent = 'Sending...';
+      if (contactFeedback) contactFeedback.hidden = true;
 
-    if (!prefersReduced) {
-      animId = window.requestAnimationFrame(drawFrame);
-    }
-  }
-
-  window.addEventListener('resize', () => {
-    resize();
-    if (prefersReduced) drawFrame();
-  });
-
-  if (!prefersReduced) {
-    window.addEventListener(
-      'mousemove',
-      (e) => {
-        pointer.x = e.clientX;
-        pointer.y = e.clientY;
-      },
-      { passive: true }
-    );
-    window.addEventListener('mouseleave', () => {
-      pointer.x = -9999;
-      pointer.y = -9999;
+      try {
+        const res = await db.submitContactMessage(payload);
+        contactForm.reset();
+        setFeedback(res?.message || 'Message received and saved securely! Thank you for reaching out.', 'success');
+        playTick(780, 0.08, 0.04);
+        showToast('Message saved successfully!');
+      } catch (err) {
+        const msg = err?.message || 'Unable to send your message right now. Please try again later.';
+        setFeedback(msg, 'error');
+        showToast(msg, 4400);
+      } finally {
+        if (contactSubmitBtn) contactSubmitBtn.disabled = false;
+        if (span) span.textContent = original;
+      }
     });
   }
-
-  resize();
-  drawFrame();
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && animId) {
-      window.cancelAnimationFrame(animId);
-      animId = null;
-    } else if (!document.hidden && !prefersReduced && !animId) {
-      animId = window.requestAnimationFrame(drawFrame);
-    }
-  });
 })();
