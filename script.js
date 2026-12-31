@@ -76,6 +76,218 @@
   }
 
   /* ------------------------------------------------------------------------
+     2b. Ambient Background Music Synthesizer (Original, OFF by default)
+     Calm minimal synth pad + soft piano tones via Web Audio API.
+     Never autoplays; starts only on explicit visitor interaction.
+     ------------------------------------------------------------------------ */
+  (function initAmbientMusic() {
+    const musicBtn = document.getElementById('music-toggle');
+    if (!musicBtn) return;
+
+    const CHORDS = [
+      { pad: [130.81, 196.0, 246.94, 293.66], keys: [392.0, 587.33, 659.25, 493.88] }, // Cmaj9
+      { pad: [110.0, 164.81, 196.0, 261.63], keys: [329.63, 493.88, 523.25, 392.0] }, // Am9
+      { pad: [87.31, 130.81, 164.81, 220.0], keys: [261.63, 392.0, 440.0, 659.25] },  // Fmaj9
+      { pad: [98.0, 146.83, 164.81, 220.0], keys: [293.66, 440.0, 523.25, 329.63] },  // G6sus4
+    ];
+    const CHORD_DURATION_MS = 6500;
+    const TARGET_GAIN = 0.095;
+
+    let ctx = null;
+    let masterGain = null;
+    let dryBus = null;
+    let wetBus = null;
+    let isPlaying = false;
+    let chordIdx = 0;
+    let loopTimer = null;
+    let noteTimers = [];
+    let stopTimer = null;
+
+    function createReverbBuffer(context, seconds = 2.6, decay = 2.8) {
+      const rate = context.sampleRate;
+      const length = Math.floor(rate * seconds);
+      const buffer = context.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buffer.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env * 0.45;
+        }
+      }
+      return buffer;
+    }
+
+    function ensureAudioGraph() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      if (!ctx) {
+        ctx = new AC();
+        masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        masterGain.connect(ctx.destination);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(720, ctx.currentTime);
+        filter.Q.setValueAtTime(0.65, ctx.currentTime);
+        filter.connect(masterGain);
+
+        dryBus = ctx.createGain();
+        dryBus.gain.setValueAtTime(0.68, ctx.currentTime);
+        dryBus.connect(filter);
+
+        wetBus = ctx.createGain();
+        wetBus.gain.setValueAtTime(0.38, ctx.currentTime);
+        const convolver = ctx.createConvolver();
+        convolver.buffer = createReverbBuffer(ctx);
+        wetBus.connect(convolver);
+        convolver.connect(filter);
+      }
+      return true;
+    }
+
+    function playPadChord(freqs, durationSec) {
+      if (!ctx || !isPlaying) return;
+      const now = ctx.currentTime;
+      const chordGain = ctx.createGain();
+      chordGain.gain.setValueAtTime(0.0001, now);
+      chordGain.gain.exponentialRampToValueAtTime(0.14 / freqs.length, now + 2.0);
+      chordGain.gain.setValueAtTime(0.14 / freqs.length, now + durationSec - 2.2);
+      chordGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 0.8);
+      chordGain.connect(dryBus);
+      chordGain.connect(wetBus);
+
+      freqs.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.detune.setValueAtTime((i % 2 === 0 ? -4 : 4), now);
+        osc.connect(chordGain);
+        osc.start(now);
+        osc.stop(now + durationSec + 0.9);
+      });
+    }
+
+    function playSoftKey(freq) {
+      if (!ctx || !isPlaying) return;
+      const now = ctx.currentTime;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(0.065, now + 0.055);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+      env.connect(dryBus);
+      env.connect(wetBus);
+
+      const fundamental = ctx.createOscillator();
+      fundamental.type = 'sine';
+      fundamental.frequency.setValueAtTime(freq, now);
+      fundamental.connect(env);
+      fundamental.start(now);
+      fundamental.stop(now + 3.7);
+
+      const harmonic = ctx.createOscillator();
+      const harmGain = ctx.createGain();
+      harmonic.type = 'sine';
+      harmonic.frequency.setValueAtTime(freq * 2, now);
+      harmGain.gain.setValueAtTime(0.12, now);
+      harmonic.connect(harmGain);
+      harmGain.connect(env);
+      harmonic.start(now);
+      harmonic.stop(now + 3.7);
+    }
+
+    function clearScheduled() {
+      if (loopTimer) {
+        window.clearInterval(loopTimer);
+        loopTimer = null;
+      }
+      noteTimers.forEach((id) => window.clearTimeout(id));
+      noteTimers = [];
+    }
+
+    function scheduleBar() {
+      if (!isPlaying) return;
+      const chord = CHORDS[chordIdx % CHORDS.length];
+      chordIdx += 1;
+      playPadChord(chord.pad, CHORD_DURATION_MS / 1000);
+
+      noteTimers.forEach((id) => window.clearTimeout(id));
+      noteTimers = [];
+      const offsets = [650, 2250, 3950, 5200];
+      chord.keys.forEach((freq, i) => {
+        const id = window.setTimeout(() => playSoftKey(freq), offsets[i] + Math.round(Math.random() * 140));
+        noteTimers.push(id);
+      });
+    }
+
+    function updateButton() {
+      musicBtn.classList.toggle('is-active', isPlaying);
+      musicBtn.setAttribute('aria-pressed', String(isPlaying));
+      const label = isPlaying ? 'Pause ambient background music' : 'Play ambient background music';
+      musicBtn.setAttribute('aria-label', label);
+      musicBtn.setAttribute('title', label);
+    }
+
+    async function startMusic() {
+      if (!ensureAudioGraph()) {
+        showToast('Background music is not supported in this browser.', 4000);
+        return;
+      }
+      try {
+        if (stopTimer) {
+          window.clearTimeout(stopTimer);
+          stopTimer = null;
+        }
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+        isPlaying = true;
+        updateButton();
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.exponentialRampToValueAtTime(TARGET_GAIN, now + 1.6);
+
+        clearScheduled();
+        scheduleBar();
+        loopTimer = window.setInterval(scheduleBar, CHORD_DURATION_MS);
+        showToast('Ambient music playing');
+      } catch {
+        isPlaying = false;
+        updateButton();
+        showToast('Could not start background music. Tap again to retry.', 4000);
+      }
+    }
+
+    function pauseMusic(silent = false) {
+      isPlaying = false;
+      clearScheduled();
+      updateButton();
+      if (ctx && masterGain) {
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        stopTimer = window.setTimeout(() => {
+          if (!isPlaying && ctx && ctx.state === 'running') {
+            ctx.suspend().catch(() => {});
+          }
+        }, 620);
+      }
+      if (!silent) showToast('Ambient music paused');
+    }
+
+    musicBtn.addEventListener('click', () => {
+      if (isPlaying) pauseMusic();
+      else startMusic();
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (isPlaying) pauseMusic(true);
+    });
+  })();
+
+  /* ------------------------------------------------------------------------
      3. Theme Toggle (Twilight Dark / Daylight Light)
      ------------------------------------------------------------------------ */
   const root = document.documentElement;

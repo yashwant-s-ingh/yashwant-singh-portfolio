@@ -23,7 +23,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 
 <body>
@@ -54,6 +54,20 @@
       </nav>
 
       <div class="header-controls">
+        <!-- Ambient Background Music Toggle (Off by default, never autoplays) -->
+        <button type="button" class="chip-neutral icon-pill-btn music-toggle-btn" id="music-toggle"
+          aria-label="Play ambient background music" aria-pressed="false" title="Play ambient background music">
+          <svg class="music-icon-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span class="music-eq" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
+
         <!-- Theme Toggle (Twilight Dark / Daylight Light) -->
         <button type="button" class="chip-neutral icon-pill-btn" id="theme-toggle"
           aria-label="Toggle dark or light mode" title="Toggle Twilight / Daylight">
@@ -1387,7 +1401,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="js/env-config.js" defer></script>
   <script src="js/db-service.js" defer></script>
-  <script src="script.js?v=4" defer></script>
+  <script src="script.js?v=6" defer></script>
   <script src="js/portfolio-sync.js" defer></script>
 </body>
 
