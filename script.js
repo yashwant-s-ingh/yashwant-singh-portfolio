@@ -52,31 +52,43 @@ if (yearEl) {
 
 /* --------------------------------------------------------------------------
    Profile Photo Fallback Handler
-   Automatically displays assets/profile.jpg once uploaded; shows clean
-   monogram slot without fabricating a person if the file is missing.
+   Displays assets/profile.jpg immediately; never hides the image during
+   transient load/decode states, and retries once with a root-relative path
+   on HTTP(S) if a genuine load error occurs.
    -------------------------------------------------------------------------- */
 const profilePhoto = document.getElementById('profile-photo');
 const profileFallback = document.getElementById('profile-fallback');
 
 if (profilePhoto && profileFallback) {
+  let retriedRootPath = false;
+
   const showFallback = () => {
+    profilePhoto.hidden = true;
     profilePhoto.style.display = 'none';
     profileFallback.hidden = false;
   };
+
   const showPhoto = () => {
+    profilePhoto.hidden = false;
     profilePhoto.style.display = 'block';
     profileFallback.hidden = true;
   };
 
-  profilePhoto.addEventListener('error', showFallback);
-  profilePhoto.addEventListener('load', () => {
-    if (profilePhoto.naturalWidth > 0) showPhoto();
-    else showFallback();
+  profilePhoto.addEventListener('error', () => {
+    if (!retriedRootPath && window.location.protocol !== 'file:') {
+      retriedRootPath = true;
+      profilePhoto.src = '/assets/profile.jpg?v=2';
+      return;
+    }
+    showFallback();
   });
 
-  if (profilePhoto.complete) {
+  profilePhoto.addEventListener('load', () => {
     if (profilePhoto.naturalWidth > 0) showPhoto();
-    else showFallback();
+  });
+
+  if (profilePhoto.complete && profilePhoto.naturalWidth > 0) {
+    showPhoto();
   }
 }
 
