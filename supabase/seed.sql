@@ -31,8 +31,8 @@ values (
   'I focus on combining structured computer science fundamentals with practical data workflows—from querying relational and NoSQL databases to building analytical dashboards, machine learning pipelines, and cloud-based solutions.',
   'assets/profile.jpg',
   'assets/resume.pdf',
-  'https://github.com/Yashwant-singh-btech',
-  'https://www.linkedin.com/in/yashwant-singh-btech',
+  'https://github.com/yashwant-s-ingh',
+  'https://www.linkedin.com/in/yashwant-s-ingh',
   true,
   true
 )
