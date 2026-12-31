@@ -22,7 +22,7 @@ const PROJECT_LINKS = {
   },
 };
 
-const CONTACT_EMAIL = 'Yashwant.singh.btech@gmail.com';
+const CONTACT_EMAIL = 'Yashwant.singh.ds@gmail.com';
 const RESUME_PATH = 'assets/resume.pdf';
 
 /* --------------------------------------------------------------------------
