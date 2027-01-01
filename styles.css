@@ -1479,6 +1479,14 @@ main {
   object-position: 50% 25%;
 }
 
+.foundation-media--landscape {
+  aspect-ratio: 4 / 3;
+}
+
+.foundation-media--landscape img {
+  object-position: 50% 50%;
+}
+
 .interest-pills {
   display: flex;
   flex-wrap: wrap;
