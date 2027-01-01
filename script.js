@@ -5,7 +5,6 @@
 (function () {
   'use strict';
 
-  const RESUME_PATH = 'assets/resume.pdf';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------------------
@@ -325,7 +324,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Profile Photo Fallback & Resume Check
+     4. Profile Photo Fallback
      ------------------------------------------------------------------------ */
   const profilePhoto = document.getElementById('profile-photo');
   const profileFallback = document.getElementById('profile-fallback');
@@ -344,31 +343,6 @@
       if (profilePhoto.naturalWidth > 0) {
         profilePhoto.hidden = false;
         profileFallback.hidden = true;
-      }
-    });
-  }
-
-  const resumeBtn = document.getElementById('download-resume-btn');
-  if (resumeBtn) {
-    resumeBtn.addEventListener('click', async (event) => {
-      if (window.location.protocol === 'file:') return;
-      event.preventDefault();
-      const targetUrl = resumeBtn.dataset.resumeUrl || RESUME_PATH;
-      try {
-        const res = await fetch(targetUrl, { method: 'HEAD' });
-        if (res.ok) {
-          const a = document.createElement('a');
-          a.href = targetUrl;
-          a.download = 'Yashwant_Singh_Resume.pdf';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          showToast('Downloading Yashwant_Singh_Resume.pdf');
-        } else {
-          showToast('Resume file not added yet. Place your PDF at assets/resume.pdf.', 4200);
-        }
-      } catch {
-        showToast('Resume file not added yet. Place your PDF at assets/resume.pdf.', 4200);
       }
     });
   }
